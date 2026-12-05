@@ -36,7 +36,23 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
 <script>
 const SUPABASE_URL="https://jogisbfsyjeqxduaebhy.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_pSkU62wy-HysJsXveZL8TQ_zrE7XYHE";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+let supabaseLoadPromise=null;
+async function ensureSupabase(){
+ if(db)return db;
+ if(!supabaseLoadPromise){
+  supabaseLoadPromise=new Promise((resolve,reject)=>{
+   const existing=document.querySelector('script[data-supabase-fallback]');
+   const script=existing||document.createElement('script');
+   script.src='https://unpkg.com/@supabase/supabase-js@2';
+   script.async=true;script.dataset.supabaseFallback='true';
+   script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('Supabaseライブラリを読み込めませんでした。'));
+   script.onerror=()=>reject(new Error('Supabaseライブラリの読み込みに失敗しました。通信環境またはコンテンツブロッカーを確認してください。'));
+   if(!existing)document.head.appendChild(script);
+  }).then(()=>{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);return db;}).catch(error=>{supabaseLoadPromise=null;throw error;});
+ }
+ return supabaseLoadPromise;
+}
 const records=[
 {id:"hiphop-001",articleSlug:"hiphop-001",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/a-tribe-called-quest-the-low-end-theory-vinyl-dig/",art:"https://coverartarchive.org/release/4c6ba9ff-95ee-4a28-abc3-6755d6d1972d/front-500",title:"The Low End Theory",artist:"A Tribe Called Quest",genre:"HIP-HOP",rarity:"COMMON",year:"1991",order:4,color:"#8b3f35",desc:"ジャズの質感とヒップホップのビートが交差する、90年代を代表するクラシック。"},
 {id:"soul-001",articleSlug:"soul-001",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/marvin-gaye-whats-going-on-vinyl-dig/",art:"https://coverartarchive.org/release/925dd0de-91aa-3af1-b03f-f94a9bd8940f/front-500",title:"What's Going On",artist:"Marvin Gaye",genre:"SOUL",rarity:"LEGENDARY",year:"1971",order:2,color:"#8b7650",desc:"ソウル・ミュージックの歴史に残るコンセプチュアルな名盤。"},
@@ -55,7 +71,7 @@ function render(){renderFilters();const q=el("search").value.toLowerCase();const
 function openDetail(id){selected=records.find(r=>r.id===id);el("detailCover").innerHTML=cover(selected);el("detailGenre").textContent=selected.genre+" · "+selected.id.toUpperCase();el("detailTitle").textContent=selected.title;el("detailArtist").textContent=selected.artist;el("detailDesc").textContent=selected.desc;el("detailRarity").textContent=selected.rarity;el("detailYear").textContent=selected.year;el("detailLink").href=selected.articleUrl;el("detailLink").textContent="専用記事を読む ↗";el("modal").classList.add("open")}
 async function refreshOwned(){ownedIds.clear();recordIds.clear();const {data:catalog,error:catError}=await db.from("records").select("id,artist,album,genre,article_slug,article_url,cover_image_url,is_published").eq("is_published",true);if(catError){console.error(catError);showNotice("Supabaseのレコード一覧を読み込めませんでした。公開設定とRLSを確認してください。");return;}for(const row of catalog||[]){recordIds.set(row.article_slug,row.id);const record=records.find(r=>r.articleSlug===row.article_slug);if(record){record.articleUrl=row.article_url||record.articleUrl;record.art=row.cover_image_url||record.art;record.artist=row.artist||record.artist;record.title=row.album||record.title;record.genre=row.genre||record.genre;}}if(!session){render();return;}const {data,error}=await db.from("user_records").select("record_id, records(article_slug)").eq("user_id",session.user.id);if(error){console.error(error);showNotice("コレクションを読み込めませんでした。設定を確認してください。");return;}for(const row of data||[]){const slug=row.records?.article_slug;const record=records.find(r=>r.articleSlug===slug);if(record)ownedIds.add(record.id)}}
 async function processArticleAdd(){const params=new URLSearchParams(location.search);const id=params.get("add");if(!id)return;const record=records.find(r=>r.id===id);if(!record){showNotice("記事からの登録情報を確認できませんでした。");return;}if(!session){showNotice("この記事のレコードをMY DJ ROOMに登録するには、先にログインまたは新規登録してください。ログイン後に登録を続行します。");el("authEmail").focus();return;}const dbId=recordIds.get(record.articleSlug);if(!dbId){showNotice("公開カタログの準備中です。少し時間をおいて再度お試しください。");return;}const {data,error}=await db.rpc("add_record_to_my_room",{p_record_id:dbId});if(error){console.error(error);showNotice("登録できませんでした: "+error.message);return;}await refreshOwned();showNotice(data?"追加しました: "+record.artist+" — "+record.title:"このレコードはすでにMY DJ ROOMに登録されています。");params.delete("add");const query=params.toString();history.replaceState({},document.title,location.pathname+(query?"?"+query:"")+location.hash);view="collection";render()}
-async function updateAuthUI(){const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY DJ ROOMへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();render();await processArticleAdd()}
+async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY DJ ROOMへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();render();await processArticleAdd()}
 function authErrorMessage(error,mode){
  const code=error?.code||error?.name||'';
  const message=String(error?.message||'');
@@ -77,6 +93,7 @@ async function runAuthAction(mode){
  const button=mode==='signup'?signUpButton:signInButton;
  const original=button.textContent;button.textContent=mode==='signup'?'登録中…':'ログイン中…';
  try{
+  await ensureSupabase();
   let result;
   if(mode==='signup'){
    const emailRedirectTo=new URL(location.pathname,location.origin).href;
@@ -105,6 +122,6 @@ el("signUp").onclick=()=>runAuthAction('signup');
 el("signOut").onclick=async()=>{await db.auth.signOut();view="catalog";await updateAuthUI()};
 el("catalogTab").onclick=()=>{view="catalog";render()};el("collectionTab").onclick=()=>{if(!session){showNotice("MY COLLECTIONを見るにはログインしてください。");return;}view="collection";render()};
 el("close").onclick=()=>el("modal").classList.remove("open");el("modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("open")};document.addEventListener("keydown",e=>{if(e.key==="Escape")el("modal").classList.remove("open")});el("search").addEventListener("input",render);el("sort").addEventListener("change",render);
-db.auth.onAuthStateChange(()=>{setTimeout(updateAuthUI,0)});updateAuthUI();
+ensureSupabase().then(()=>{db.auth.onAuthStateChange(()=>{setTimeout(updateAuthUI,0)});return updateAuthUI();}).catch(error=>{console.error('[MY DJ ROOM Supabase load]',error);showNotice('認証システムを読み込めませんでした。ページを再読み込みしてください。詳細: '+error.message);});
 </script>
 </body></html>
