@@ -45,7 +45,7 @@ const records=[
 ];
 const genres=["ALL","HIP-HOP","JAZZ","SOUL","FUNK","DISCO","JAPANESE"];
 let active="ALL", state=loadState(), selected=null;
-function loadState(){try{const s=JSON.parse(localStorage.getItem("vd-my-dj-room-v1"));return s&&Array.isArray(s.owned)?{...s,points:Number.isFinite(s.points)?s.points:350}:{owned:records.filter(r=>r.owned).map(r=>r.id),points:350}}catch{return{owned:records.filter(r=>r.owned).map(r=>r.id),points:350}}}
+function loadState(){try{const s=JSON.parse(localStorage.getItem("vd-my-dj-room-v1"));if(s&&Array.isArray(s.owned)){const owned=s.owned.filter(id=>id!=="jazz-001"&&id!=="japan-001");const points=Math.max(0,(Number.isFinite(s.points)?s.points:0)-350);return{...s,owned,points}}return{owned:[],points:0}}catch{return{owned:[],points:0}}}
 function save(){localStorage.setItem("vd-my-dj-room-v1",JSON.stringify(state))}
 function owned(r){return state.owned.includes(r.id)}
 function cover(r){return '<div class="cover">'+(r.art?'<img src="'+r.art+'" alt="'+r.title+' — '+r.artist+' album cover" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.insertAdjacentHTML(\'beforeend\',\'<div class=\\\'cover-art\\\' style=\\\'background:radial-gradient(circle at 50% 42%, '+r.color+', #171815 115%)\\\'><div class=\\\'arttext\\\'><small>VINYL DIG ARCHIVE</small><strong>'+r.title+'</strong><em>'+r.artist+'</em></div></div>\')">':'<div class="cover-art" style="background:radial-gradient(circle at 50% 42%, '+r.color+', #171815 115%)"><div class="arttext"><small>VINYL DIG ARCHIVE</small><strong>'+r.title+'</strong><em>'+r.artist+'</em></div></div>')+'</div>'}
