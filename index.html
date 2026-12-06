@@ -61,7 +61,7 @@ const records=[
 {id:"disco-001",articleSlug:"disco-001",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/chic-cest-chic-vinyl-dig/",art:"https://fastly-s3.allmusic.com/release/mr0001148189/front/1080/UNeqjl4LsNbWFon1zGPxMA4Q1ghY8VaPylnm7PwcKNY%3D.jpg",title:"C'est Chic",artist:"Chic",genre:"DISCO",rarity:"COMMON",year:"1978",order:7,color:"#8b5368",desc:"Bernard EdwardsとNile Rodgersのグルーヴが光る、ディスコの洗練を刻んだChicの代表作。"},
 {id:"jazz-002",articleSlug:"jazz-002",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/lee-morgan-the-sidewinder-vinyl-dig/",art:"https://coverartarchive.org/release/e0032a9f-06ba-43cc-ac37-56a0fe87cdff/front-500",title:"The Sidewinder",artist:"Lee Morgan",genre:"JAZZ",rarity:"EPIC",year:"1964",order:8,color:"#59714e",desc:"ブルーノートを代表するLee Morganの演奏と、ダンスフロアにも響くリズムが魅力のジャズ・クラシック。"}
 ];
-const genres=["ALL","HIP-HOP","JAZZ","SOUL","FUNK","DISCO","JAPANESE"];
+const genres=["ALL","HIP-HOP","JAZZ","SOUL","R&B","FUNK","DISCO","JAPANESE"];
 let active="ALL",view="catalog",session=null,ownedIds=new Set(),recordIds=new Map(),selected=null;
 const el=id=>document.getElementById(id);
 function showNotice(message){const n=el("addNotice");n.textContent=message;n.style.display="block";}
