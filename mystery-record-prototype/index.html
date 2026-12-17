@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11100e">
+<title>MYSTERY RECORD — VINYL DIG</title>
+<style>
+:root{color-scheme:dark;--bg:#11100e;--panel:#1b1916;--gold:#c9a76b;--muted:#aaa196;--line:#39332b;--cream:#eee6d8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#30271d 0,#171512 42%,#0c0c0b 100%);color:var(--cream);font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,5vw,64px);border-bottom:1px solid #ffffff18;letter-spacing:.18em;font:11px Arial,sans-serif;color:var(--muted)}.brand{color:var(--gold);font-weight:bold}.wrap{max-width:1040px;margin:auto;padding:42px 22px 70px}.eyebrow{text-align:center;color:var(--gold);font:11px Arial,sans-serif;letter-spacing:.32em}.title{text-align:center;font-size:clamp(36px,7vw,68px);font-weight:400;letter-spacing:.08em;margin:14px 0 8px}.sub{text-align:center;color:var(--muted);font-size:14px;letter-spacing:.08em;margin:0 0 38px}.room{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,58px);align-items:center;background:linear-gradient(135deg,#211e19,#141311);border:1px solid var(--line);padding:clamp(22px,5vw,54px);box-shadow:0 25px 80px #0008}.turntable{aspect-ratio:1;max-width:390px;width:100%;margin:auto;position:relative;border-radius:50%;background:radial-gradient(circle,#171615 0 8%,#272421 8.5% 9%,#090909 9.5% 70%,#24211d 70.5% 72%,#0b0b0b 73%);box-shadow:0 12px 35px #000, inset 0 0 0 9px #29251f}.grooves{position:absolute;inset:14%;border-radius:50%;background:repeating-radial-gradient(circle,#181818 0 1px,#282828 1.5px 2px,#101010 2.5px 3px);}.label{position:absolute;inset:39%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b58e55,#6c482b 65%,#3c281a);border:2px solid #d5b77c;display:flex;align-items:center;justify-content:center;text-align:center;color:#1b140e;font: bold 9px Arial,sans-serif;letter-spacing:.13em}.spindle{position:absolute;left:50%;top:50%;width:8px;height:8px;background:#ddd;border-radius:50%;transform:translate(-50%,-50%);z-index:2}.vinyl{position:absolute;inset:0;border-radius:50%;animation:spin 3.4s linear infinite;animation-play-state:paused}.vinyl.playing{animation-play-state:running}@keyframes spin{to{transform:rotate(360deg)}}.tonearm{position:absolute;right:5%;top:7%;width:42%;height:5px;background:linear-gradient(#d8d1c3,#6f6b62);transform:rotate(28deg);transform-origin:95% 50%;border-radius:5px;box-shadow:0 2px 5px #000}.tonearm:before{content:"";position:absolute;right:-7px;top:-8px;width:18px;height:18px;border:5px solid #8e897e;border-radius:50%;background:#272522}.tonearm:after{content:"";position:absolute;left:0;top:-4px;width:16px;height:13px;background:#b7aa90;transform:rotate(-18deg)}
+.side h2{font-size:25px;font-weight:400;margin:0 0 8px}.number{font:11px Arial,sans-serif;letter-spacing:.22em;color:var(--gold)}.desc{font-size:14px;line-height:1.9;color:#c8beb1;margin:12px 0 22px}.audio{padding:15px;border:1px solid #5a4934;background:#15130f;margin:18px 0}.audio small{display:block;color:var(--gold);font:10px Arial,sans-serif;letter-spacing:.16em;margin-bottom:7px}.audio p{margin:0;color:#bdb3a6;font-size:12px;line-height:1.7}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:1px solid var(--gold);background:var(--gold);color:#17120c;padding:13px 19px;font:12px Arial,sans-serif;letter-spacing:.1em;cursor:pointer}button.secondary{background:transparent;color:var(--cream);border-color:#655744}button:disabled{opacity:.35;cursor:not-allowed}.hints{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}.hints h3{font:11px Arial,sans-serif;color:var(--gold);letter-spacing:.2em}.hint{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #ffffff12;font-size:13px;line-height:1.7}.hint .n{color:var(--gold);font:11px Arial,sans-serif;padding-top:3px}.hint.locked{color:#776f64}.guess{max-width:700px;margin:28px auto 0;text-align:center}.guess label{display:block;color:var(--muted);font-size:13px;margin-bottom:12px}.guessrow{display:flex;gap:10px}.guess input{min-width:0;flex:1;background:#171512;border:1px solid #61523e;padding:15px;color:var(--cream);font-size:15px;outline:none}.guess input:focus{border-color:var(--gold)}.feedback{min-height:28px;margin:12px 0;color:var(--gold);font-size:13px}.result{display:none;margin:20px auto 0;max-width:700px;padding:24px;border:1px solid var(--gold);background:#211b13;text-align:center}.result.show{display:block}.result h3{font-size:26px;font-weight:400;margin:8px 0}.result p{font-size:13px;line-height:1.8;color:#c9beb0}.stamp{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:7px 12px;font:10px Arial,sans-serif;letter-spacing:.18em}.foot{text-align:center;color:#766e63;font:10px Arial,sans-serif;letter-spacing:.16em;margin-top:48px}
+@media(max-width:720px){header{padding:18px}.wrap{padding-top:30px}.room{grid-template-columns:1fr;padding:22px}.turntable{max-width:290px}.side h2{text-align:center}.number{text-align:center}.guessrow{flex-direction:column}.guess button{width:100%}.sub{margin-bottom:25px}}
+</style>
+</head>
+<body>
+<header><div class="brand">VINYL DIG</div><div>THE ART OF DISCOVERY</div></header>
+<main class="wrap">
+<div class="eyebrow">A NEW WAY TO DISCOVER MUSIC</div>
+<h1 class="title">MYSTERY RECORD</h1>
+<p class="sub">音を手がかりに、一枚の正体を探し出せ。</p>
+<section class="room">
+<div class="turntable" aria-label="回転するレコード">
+<div class="vinyl" id="vinyl"><div class="grooves"></div><div class="label">MYSTERY<br>RECORD<br>001</div><div class="spindle"></div></div><div class="tonearm"></div>
+</div>
+<div class="side">
+<div class="number">CASE NO. 001 / THE FIRST DIG</div>
+<h2>このレコードは誰の作品？</h2>
+<p class="desc">ジャケットもアーティスト名も、まだ明かされていない。手がかりを集めて、この一枚の正体を突き止めよう。</p>
+<div class="audio"><small>LISTENING BOOTH</small><p>試作版では音源を未接続です。正式版では権利処理された音源、または利用条件に沿った公式プレイヤーをここに接続します。</p></div>
+<div class="actions"><button id="spinBtn">▶ START THE DIG</button><button class="secondary" id="hintBtn">HINTを開く</button></div>
+<div class="hints"><h3>CLUES / 手がかり</h3><div class="hint"><span class="n">01</span><span>最初のヒントを開いてください。</span></div><div class="hint locked" id="hint2"><span class="n">02</span><span>まだロックされています。</span></div><div class="hint locked" id="hint3"><span class="n">03</span><span>まだロックされています。</span></div></div>
+</div>
+</section>
+<section class="guess">
+<label for="answer">このレコードのアーティスト名、またはアルバム名を入力</label>
+<div class="guessrow"><input id="answer" placeholder="YOUR GUESS..." autocomplete="off"><button id="submit">ANSWER</button></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+</section>
+<section class="result" id="result"><span class="stamp">DIG COMPLETE</span><h3>BOB JAMES — ONE</h3><p>正解。あなたは最初の一枚を発掘しました。<br>この作品から広がるサンプリングの世界も、次のDIGで探してみよう。</p><div class="stamp">VINYL DIGGER / LEVEL 01</div></section>
+<div class="foot">VINYL DIG · THE ART OF DISCOVERY · PROTOTYPE 001</div>
+</main>
+<script>
+const vinyl=document.getElementById('vinyl'), spinBtn=document.getElementById('spinBtn'), hintBtn=document.getElementById('hintBtn'), feedback=document.getElementById('feedback');
+let hint=0;
+spinBtn.addEventListener('click',()=>{vinyl.classList.toggle('playing');spinBtn.textContent=vinyl.classList.contains('playing')?'Ⅱ PAUSE THE DIG':'▶ START THE DIG';});
+const clues=[
+'ヒント 01：1974年に発表された、ジャズ・フュージョンの重要作品。',
+'ヒント 02：アーティストはキーボード奏者。アルバムには「Nautilus」が収録されている。',
+'ヒント 03：アーティスト名は BOB JAMES。アルバム名は ONE。'
+];
+hintBtn.addEventListener('click',()=>{if(hint<3){hint++;const el=document.querySelectorAll('.hint')[hint-1];el.classList.remove('locked');el.querySelector('span:last-child').textContent=clues[hint-1];if(hint===3)hintBtn.disabled=true;}});
+function answer(){const v=document.getElementById('answer').value.trim().toLowerCase().replace(/[\s　—–-]/g,'');const ok=['bobjames','one','bobjamesone'].includes(v);if(ok){document.getElementById('result').classList.add('show');feedback.textContent='正解！一枚目の発掘を達成しました。';vinyl.classList.remove('playing');spinBtn.textContent='▶ START THE DIG';}else{feedback.textContent='まだ正体にはたどり着いていないようです。ヒントをもう一つ開いてみよう。';}}
+document.getElementById('submit').addEventListener('click',answer);document.getElementById('answer').addEventListener('keydown',e=>{if(e.key==='Enter')answer();});
+</script>
+</body></html>
