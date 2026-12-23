@@ -10,7 +10,7 @@ gtag('config', 'G-JD0PPYYTG5', {send_page_view:true, site_section:'my_record_col
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171815">
-<title>MY DJ ROOM — Record Collection | VINYL DIG</title>
+<title>MY RECORD COLLECTION | VINYL DIG</title>
 <style>
 :root{--bg:#171815;--panel:#20211d;--panel2:#292a25;--ink:#f0e8d8;--muted:#a99f8b;--gold:#b79a68;--line:#444238;--green:#829078}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Noto Sans JP",sans-serif;letter-spacing:.015em}
@@ -37,10 +37,10 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
 <div class="stats"><div class="stat"><b id="catalogCount">00</b><span>CATALOG RECORDS</span></div><div class="stat"><b id="count">00</b><span>MY RECORDS</span></div><div class="stat"><b id="points">0</b><span>DIG POINTS</span></div><div class="stat"><b id="rare">00</b><span>RARE FINDS</span></div></div>
 <div class="progress-head"><span>COLLECTION PROGRESS</span><span id="progressText">4 / 12 RECORDS</span></div><div class="track"><div class="fill" id="progressFill"></div></div></section>
 <div id="addNotice" role="status" aria-live="polite" style="display:none;margin:14px 0;padding:13px 15px;border:1px solid var(--gold);color:var(--gold);font-size:12px;line-height:1.6"></div>
-<div id="addConfirm" role="region" aria-live="polite" style="display:none;margin:14px 0;padding:18px;border:1px solid var(--gold);background:var(--panel);color:var(--ink);font-size:12px;line-height:1.7"><div class="detail-label">CONFIRM YOUR ADDITION</div><p id="addConfirmText" style="color:var(--ink);margin:8px 0 14px"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="filter active" id="confirmAddButton">MY COLLECTIONに追加する</button><button type="button" class="filter" id="cancelAddButton">キャンセル</button></div></div><div id="authPanel" class="auth-panel" style="margin:26px 0;padding:18px;border:1px solid var(--line);background:var(--panel)"><div class="detail-label">VINYL DIG MEMBER ACCESS</div><p id="authMessage" style="color:var(--muted);font-size:12px;line-height:1.7">公開カタログはログインなしで閲覧できます。MY DJ ROOMへの登録にはログインが必要です。</p><div id="authFields" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス"><input class="search" id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード"><button type="button" class="filter active" id="signIn" onclick="window.runAuthAction && window.runAuthAction('signin')">ログイン</button><button type="button" class="filter" id="signUp" onclick="window.runAuthAction && window.runAuthAction('signup')">新規登録</button></div><button class="filter" id="signOut" style="display:none;margin-top:10px">ログアウト</button></div><div class="toolbar"><div class="section-title" id="listTitle">RECORD CATALOG</div><div class="controls"><input class="search" id="search" placeholder="Search records / artists" aria-label="Search records"><select class="sort" id="sort" aria-label="Sort records"><option value="recent">Recently acquired</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option></select></div></div>
+<div id="addConfirm" role="region" aria-live="polite" style="display:none;margin:14px 0;padding:18px;border:1px solid var(--gold);background:var(--panel);color:var(--ink);font-size:12px;line-height:1.7"><div class="detail-label">CONFIRM YOUR ADDITION</div><p id="addConfirmText" style="color:var(--ink);margin:8px 0 14px"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="filter active" id="confirmAddButton">MY COLLECTIONに追加する</button><button type="button" class="filter" id="cancelAddButton">キャンセル</button></div></div><div id="authPanel" class="auth-panel" style="margin:26px 0;padding:18px;border:1px solid var(--line);background:var(--panel)"><div class="detail-label">VINYL DIG MEMBER ACCESS</div><p id="authMessage" style="color:var(--muted);font-size:12px;line-height:1.7">公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。</p><div id="authFields" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス"><input class="search" id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード"><button type="button" class="filter active" id="signIn" onclick="window.runAuthAction && window.runAuthAction('signin')">ログイン</button><button type="button" class="filter" id="signUp" onclick="window.runAuthAction && window.runAuthAction('signup')">新規登録</button></div><button class="filter" id="signOut" style="display:none;margin-top:10px">ログアウト</button></div><div class="toolbar"><div class="section-title" id="listTitle">RECORD CATALOG</div><div class="controls"><input class="search" id="search" placeholder="Search records / artists" aria-label="Search records"><select class="sort" id="sort" aria-label="Sort records"><option value="recent">Recently acquired</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option></select></div></div>
 <div class="controls" style="margin-top:18px"><button class="filter active" id="catalogTab">DISCOVER CATALOG</button><button class="filter" id="collectionTab">MY COLLECTION</button></div><nav class="filters" id="filters" aria-label="Genre filters"></nav>
 <section class="grid" id="grid" aria-live="polite"></section>
-<footer class="note">VINYL DIG · MY DJ ROOM<br>公開カタログは誰でも閲覧できます。コレクションはログイン中の本人だけが閲覧できます。アルバム画像の権利は各権利者に帰属します。</footer>
+<footer class="note">VINYL DIG · MY RECORD COLLECTION<br>公開カタログは誰でも閲覧できます。コレクションはログイン中の本人だけが閲覧できます。アルバム画像の権利は各権利者に帰属します。</footer>
 </main>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="dialog"><button class="close" id="close" aria-label="Close">×</button><div id="detailCover"></div><div><div class="detail-label" id="detailGenre"></div><h2 id="detailTitle"></h2><div id="detailArtist" class="artist"></div><p id="detailDesc"></p><div class="meta"><span id="detailRarity" class="rarity"></span><span id="detailYear" class="genre"></span></div><a class="link" id="detailLink" href="#" target="_blank" rel="noopener">READ RELATED ARTICLE ↗</a></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -154,12 +154,12 @@ async function runAuthAction(mode){
   }
   if(result.error){console.error('[MY DJ ROOM auth]',mode,result.error);showNotice(authErrorMessage(result.error,mode));return;}trackEvent("auth_success",{auth_method:mode});
   if(mode==='signup'){
-   showNotice(result.data?.session?'新規登録が完了しました。MY DJ ROOMをご利用いただけます。':'確認メールを送信しました。メール内のリンクを開いて登録を完了してください。届かない場合は迷惑メールフォルダも確認してください。');
+   showNotice(result.data?.session?'新規登録が完了しました。MY RECORD COLLECTIONをご利用いただけます。':'確認メールを送信しました。メール内のリンクを開いて登録を完了してください。届かない場合は迷惑メールフォルダも確認してください。');
    if(result.data?.session)await updateAuthUI();
   }else{
    el("authPassword").value='';
    await updateAuthUI();
-   showNotice('ログインしました。MY DJ ROOMへようこそ。');
+   showNotice('ログインしました。MY RECORD COLLECTIONへようこそ。');
   }
  }catch(error){
   console.error('[MY DJ ROOM auth exception]',mode,error);
