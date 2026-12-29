@@ -413,7 +413,9 @@ function renderPublicProfileCard(profile,followingIds=[],viewerId=null){
  return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line)"><a href="'+escapeProfileText(profileUrl(profile.username))+'" style="display:flex;gap:12px;align-items:center;min-width:0;flex:1;color:var(--ink);text-decoration:none">'+avatar+'<span><strong style="display:block">'+name+'</strong><small style="color:var(--muted)">'+(place||"VINYL DIG COLLECTOR")+'</small></span></a>'+follow+'</div>';
 }
 async function loadPublicCollectorProfiles(){
- const list=el("publicProfileList"),detail=el("publicProfileDetail"),status=el("communityStatus");
+ const section=el("communityProfiles"),list=el("publicProfileList"),detail=el("publicProfileDetail"),status=el("communityStatus");
+ if(!session){section.style.display="none";list.innerHTML="";detail.innerHTML="";detail.style.display="none";return;}
+ section.style.display="block";
  const target=new URLSearchParams(location.search).get("collector");
  if(target){
   const {data,error}=await db.from("profiles").select("id,username,is_public,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("username",target).maybeSingle();
