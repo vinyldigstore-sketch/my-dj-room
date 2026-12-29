@@ -37,7 +37,41 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
 <div class="stats"><div class="stat"><b id="catalogCount">00</b><span>CATALOG RECORDS</span></div><div class="stat"><b id="count">00</b><span>MY RECORDS</span></div><div class="stat"><b id="points">0</b><span>DIG POINTS</span></div><div class="stat"><b id="rare">00</b><span>RARE FINDS</span></div></div>
 <div class="progress-head"><span>COLLECTION PROGRESS</span><span id="progressText">4 / 12 RECORDS</span></div><div class="track"><div class="fill" id="progressFill"></div></div></section>
 <div id="addNotice" role="status" aria-live="polite" style="display:none;margin:14px 0;padding:13px 15px;border:1px solid var(--gold);color:var(--gold);font-size:12px;line-height:1.6"></div>
-<div id="addConfirm" role="region" aria-live="polite" style="display:none;margin:14px 0;padding:18px;border:1px solid var(--gold);background:var(--panel);color:var(--ink);font-size:12px;line-height:1.7"><div class="detail-label">CONFIRM YOUR ADDITION</div><p id="addConfirmText" style="color:var(--ink);margin:8px 0 14px"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="filter active" id="confirmAddButton">MY COLLECTIONに追加する</button><button type="button" class="filter" id="cancelAddButton">キャンセル</button></div></div><div id="authPanel" class="auth-panel" style="margin:26px 0;padding:18px;border:1px solid var(--line);background:var(--panel)"><div class="detail-label">VINYL DIG MEMBER ACCESS</div><p id="authMessage" style="color:var(--muted);font-size:12px;line-height:1.7">公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。</p><div id="authFields" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス"><input class="search" id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード"><button type="button" class="filter active" id="signIn" onclick="window.runAuthAction && window.runAuthAction('signin')">ログイン</button><button type="button" class="filter" id="signUp" onclick="window.runAuthAction && window.runAuthAction('signup')">新規登録</button></div><button class="filter" id="signOut" style="display:none;margin-top:10px">ログアウト</button></div><div class="toolbar"><div class="section-title" id="listTitle">RECORD CATALOG</div><div class="controls"><input class="search" id="search" placeholder="Search records / artists" aria-label="Search records"><select class="sort" id="sort" aria-label="Sort records"><option value="recent">Recently acquired</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option></select></div></div>
+<div id="addConfirm" role="region" aria-live="polite" style="display:none;margin:14px 0;padding:18px;border:1px solid var(--gold);background:var(--panel);color:var(--ink);font-size:12px;line-height:1.7"><div class="detail-label">CONFIRM YOUR ADDITION</div><p id="addConfirmText" style="color:var(--ink);margin:8px 0 14px"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="filter active" id="confirmAddButton">MY COLLECTIONに追加する</button><button type="button" class="filter" id="cancelAddButton">キャンセル</button></div></div><div id="authPanel" class="auth-panel" style="margin:26px 0;padding:18px;border:1px solid var(--line);background:var(--panel)"><div class="detail-label">VINYL DIG MEMBER ACCESS</div><p id="authMessage" style="color:var(--muted);font-size:12px;line-height:1.7">公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。</p><div id="authFields" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス"><input class="search" id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード"><button type="button" class="filter active" id="signIn" onclick="window.runAuthAction && window.runAuthAction('signin')">ログイン</button><button type="button" class="filter" id="signUp" onclick="window.runAuthAction && window.runAuthAction('signup')">新規登録</button></div><button class="filter" id="signOut" style="display:none;margin-top:10px">ログアウト</button></div>
+<section id="profilePanel" style="display:none;margin:18px 0 28px;padding:20px;border:1px solid var(--gold);background:var(--panel)">
+  <div class="detail-label">VINYL DIG COLLECTOR PROFILE</div>
+  <h2 style="font:26px Georgia,serif;margin:8px 0 6px">MY PROFILE</h2>
+  <p id="profileStatus" style="color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 16px">コレクター情報を登録できます。</p>
+  <form id="profileForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <label style="font-size:10px;color:var(--muted)">USERNAME *
+      <input class="search" id="profileUsername" maxlength="32" minlength="2" required placeholder="Collector name" style="display:block;width:100%;margin-top:6px">
+    </label>
+    <label style="font-size:10px;color:var(--muted)">COUNTRY
+      <input class="search" id="profileCountry" maxlength="80" placeholder="Japan" style="display:block;width:100%;margin-top:6px">
+    </label>
+    <label style="font-size:10px;color:var(--muted)">CITY
+      <input class="search" id="profileCity" maxlength="80" placeholder="Kyoto" style="display:block;width:100%;margin-top:6px">
+    </label>
+    <label style="font-size:10px;color:var(--muted)">AVATAR IMAGE URL
+      <input class="search" id="profileAvatar" type="url" maxlength="500" placeholder="https://..." style="display:block;width:100%;margin-top:6px">
+    </label>
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">ABOUT ME
+      <textarea class="search" id="profileBio" maxlength="500" rows="3" placeholder="Your story as a record collector..." style="display:block;width:100%;margin-top:6px;resize:vertical"></textarea>
+    </label>
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">FAVORITE GENRES (comma separated)
+      <input class="search" id="profileGenres" maxlength="300" placeholder="HIP-HOP, JAZZ, SOUL" style="display:block;width:100%;margin-top:6px">
+    </label>
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">FAVORITE ARTISTS (comma separated)
+      <input class="search" id="profileArtists" maxlength="500" placeholder="A Tribe Called Quest, Roy Ayers..." style="display:block;width:100%;margin-top:6px">
+    </label>
+    <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <button class="filter active" id="saveProfile" type="submit">SAVE PROFILE</button>
+      <span id="profileSaveMessage" role="status" aria-live="polite" style="font-size:11px;color:var(--muted)"></span>
+    </div>
+  </form>
+  <p style="font-size:10px;color:#827b6d;line-height:1.6;margin:14px 0 0">プロフィール情報は公開されます。メールアドレスは公開しません。コレクション自体の公開設定は別途実装します。</p>
+</section>
+<div class="toolbar"><div class="section-title" id="listTitle">RECORD CATALOG</div><div class="controls"><input class="search" id="search" placeholder="Search records / artists" aria-label="Search records"><select class="sort" id="sort" aria-label="Sort records"><option value="recent">Recently acquired</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option></select></div></div>
 <div class="controls" style="margin-top:18px"><button class="filter active" id="catalogTab">DISCOVER CATALOG</button><button class="filter" id="collectionTab">MY COLLECTION</button></div><nav class="filters" id="filters" aria-label="Genre filters"></nav>
 <section class="grid" id="grid" aria-live="polite"></section>
 <footer class="note">VINYL DIG · MY RECORD COLLECTION<br>公開カタログは誰でも閲覧できます。コレクションはログイン中の本人だけが閲覧できます。アルバム画像の権利は各権利者に帰属します。</footer>
@@ -134,7 +168,40 @@ function hideAddConfirmation(){el("addConfirm").style.display="none";pendingAddI
 async function prepareArticleAdd(){const params=new URLSearchParams(location.search);const id=params.get("add");if(!id){hideAddConfirmation();return;}const record=records.find(r=>r.id===id);if(!record){hideAddConfirmation();showNotice("記事からの登録情報を確認できませんでした。");return;}pendingAddId=id;if(!session){el("addConfirm").style.display="none";showNotice("記事からのレコード追加を受け取りました。ログイン後に、追加するかどうかを選べます。ログインだけでは登録されません。");return;}el("addNotice").style.display="none";el("addConfirmText").textContent=record.artist+" — "+record.title+" をMY COLLECTIONに追加しますか？";el("addConfirm").style.display="block";el("confirmAddButton").disabled=false;el("confirmAddButton").textContent="MY COLLECTIONに追加する"}
 async function confirmArticleAdd(){if(addConfirmationBusy||!pendingAddId)return;addConfirmationBusy=true;const button=el("confirmAddButton");button.disabled=true;button.textContent="追加中…";try{const record=records.find(r=>r.id===pendingAddId);if(!record){showNotice("レコード情報を確認できませんでした。");return;}const {data:auth}=await db.auth.getSession();session=auth.session;if(!session){showNotice("登録するにはログインしてください。");return;}const dbId=recordIds.get(record.articleSlug);if(!dbId){showNotice("公開カタログの準備中です。少し時間をおいて再度お試しください。");return;}const {data,error}=await db.rpc("add_record_to_my_room",{p_record_id:dbId});if(error){console.error(error);showNotice("登録できませんでした: "+error.message);return;}trackEvent("collection_add",{artist:record.artist,album:record.title,genre:record.genre});await refreshOwned();hideAddConfirmation();clearAddParameter();view="collection";render();showNotice(data?"追加しました: "+record.artist+" — "+record.title:"このレコードはすでにMY RECORD COLLECTIONに登録されています。");}catch(error){console.error("[MY DJ ROOM add confirmation]",error);showNotice("登録処理に失敗しました。時間をおいて再度お試しください。");}finally{addConfirmationBusy=false;if(pendingAddId){button.disabled=false;button.textContent="MY COLLECTIONに追加する";}}}
 function cancelArticleAdd(){hideAddConfirmation();clearAddParameter();showNotice("追加をキャンセルしました。MY COLLECTIONは変更していません。")}
-async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();render();await prepareArticleAdd()}
+async function loadCollectorProfile(){
+ const panel=el("profilePanel");panel.style.display=session?"block":"none";
+ if(!session)return;
+ el("profileSaveMessage").textContent="";
+ const {data,error}=await db.from("profiles").select("username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
+ if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
+ el("profileStatus").textContent=data?"コレクター情報を編集できます。":"はじめまして。ユーザー名を登録して、コレクタープロフィールを作成しましょう。";
+ el("profileUsername").value=data?.username||"";
+ el("profileAvatar").value=data?.avatar_url||"";
+ el("profileBio").value=data?.bio||"";
+ el("profileCountry").value=data?.country||"";
+ el("profileCity").value=data?.city||"";
+ el("profileGenres").value=(data?.favorite_genres||[]).join(", ");
+ el("profileArtists").value=(data?.favorite_artists||[]).join(", ");
+}
+el("profileForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!session){el("profileSaveMessage").textContent="ログインしてください。";return;}
+ const button=el("saveProfile");button.disabled=true;button.textContent="SAVING…";el("profileSaveMessage").textContent="";
+ const splitList=value=>value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20);
+ const payload={id:session.user.id,username:el("profileUsername").value.trim(),avatar_url:el("profileAvatar").value.trim()||null,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:el("profileCity").value.trim()||null,favorite_genres:splitList(el("profileGenres").value),favorite_artists:splitList(el("profileArtists").value)};
+ try{
+  const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
+  if(error)throw error;
+  el("profileStatus").textContent="プロフィールを保存しました。";
+  el("profileSaveMessage").textContent="保存しました。";
+  trackEvent("collector_profile_saved");
+ }catch(error){
+  console.error("[MY PROFILE save]",error);
+  const message=error?.code==="23505"?"このユーザー名は既に使われています。別の名前をお試しください。":error?.message||"保存に失敗しました。";
+  el("profileSaveMessage").textContent=message;
+ }finally{button.disabled=false;button.textContent="SAVE PROFILE";}
+});
+async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();render();await prepareArticleAdd()}
 function authErrorMessage(error,mode){
  const code=error?.code||error?.name||'';
  const message=String(error?.message||'');
