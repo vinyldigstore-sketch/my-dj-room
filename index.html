@@ -571,7 +571,7 @@ async function loadCommunityPosts(){
  if(postIds.length){
   const [likeResult,commentResult]=await Promise.all([
    db.from("community_post_likes").select("post_id,user_id").in("post_id",postIds),
-   db.from("community_post_comments").select("id,post_id,user_id,body,created_at").in("post_id",postIds).order("created_at",{ascending:true})
+   db.from("community_post_comments").select("id,post_id,user_id,body,created_at,parent_comment_id").in("post_id",postIds).order("created_at",{ascending:true})
   ]);
   if(likeResult.error)console.error("[COMMUNITY likes]",likeResult.error);else likes=likeResult.data||[];
   if(commentResult.error)console.error("[COMMUNITY comments]",commentResult.error);else comments=commentResult.data||[];
