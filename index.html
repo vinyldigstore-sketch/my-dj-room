@@ -533,27 +533,38 @@ async function loadCommunityPosts(){
  panel.style.display="block";status.textContent="投稿を読み込み中…";
  const {data:posts,error}=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").order("created_at",{ascending:false}).limit(30);
  if(error){console.error("[COMMUNITY posts]",error);status.textContent="投稿を読み込めませんでした。";return;}
- const ids=[...new Set((posts||[]).map(p=>p.user_id))];
- let profiles=[];
+ const ids=[...new Set((posts||[]).map(p=>p.user_id))],postIds=(posts||[]).map(p=>p.id);
+ let profiles=[],likes=[],comments=[];
  if(ids.length){const result=await db.from("profiles").select("id,username,avatar_url").in("id",ids);if(result.error)console.error("[COMMUNITY post profiles]",result.error);profiles=result.data||[];}
- const byId=new Map(profiles.map(p=>[p.id,p]));
- const imageUrls=new Map();
+ if(postIds.length){
+  const [likeResult,commentResult]=await Promise.all([
+   db.from("community_post_likes").select("post_id,user_id").in("post_id",postIds),
+   db.from("community_post_comments").select("id,post_id,user_id,body,created_at").in("post_id",postIds).order("created_at",{ascending:true})
+  ]);
+  if(likeResult.error)console.error("[COMMUNITY likes]",likeResult.error);else likes=likeResult.data||[];
+  if(commentResult.error)console.error("[COMMUNITY comments]",commentResult.error);else comments=commentResult.data||[];
+ }
+ const commentIds=[...new Set(comments.map(x=>x.user_id))],commentProfiles=new Map(profiles.map(p=>[p.id,p]));
+ const missingIds=commentIds.filter(id=>!commentProfiles.has(id));
+ if(missingIds.length){const r=await db.from("profiles").select("id,username").in("id",missingIds);(r.data||[]).forEach(p=>commentProfiles.set(p.id,p));}
+ const byId=new Map(profiles.map(p=>[p.id,p])),imageUrls=new Map();
  for(const p of (posts||[])){
   if(!p.image_url)continue;
   if(/^https:\/\//i.test(p.image_url)){imageUrls.set(p.id,p.image_url);continue;}
   const {data:signed,error:signedError}=await db.storage.from("community-post-images").createSignedUrl(p.image_url,3600);
-  if(signedError)console.error("[COMMUNITY image URL]",signedError);
-  else if(signed?.signedUrl)imageUrls.set(p.id,signed.signedUrl);
+  if(signedError)console.error("[COMMUNITY image URL]",signedError);else if(signed?.signedUrl)imageUrls.set(p.id,signed.signedUrl);
  }
+ const likeCounts=new Map(),liked=new Set(),commentsByPost=new Map();
+ likes.forEach(x=>{likeCounts.set(x.post_id,(likeCounts.get(x.post_id)||0)+1);if(x.user_id===session.user.id)liked.add(x.post_id);});
+ comments.forEach(x=>{if(!commentsByPost.has(x.post_id))commentsByPost.set(x.post_id,[]);commentsByPost.get(x.post_id).push(x);});
  status.textContent=(posts||[]).length?((posts||[]).length+" POSTS · LATEST FIRST"):"まだ投稿はありません。最初のDIGをシェアしましょう。";
  list.innerHTML=(posts||[]).map(p=>{
-  const profile=byId.get(p.user_id),name=escapeProfileText(profile?.username||"VINYL DIG COLLECTOR");
-  const avatar=safePostUrl(profile?.avatar_url||"");
-  const image=imageUrls.get(p.id)||"";
+  const profile=byId.get(p.user_id),name=escapeProfileText(profile?.username||"VINYL DIG COLLECTOR"),avatar=safePostUrl(profile?.avatar_url||""),image=imageUrls.get(p.id)||"";
   const date=new Date(p.created_at).toLocaleString("ja-JP",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
-  const visibility=p.visibility==="public"?"PUBLIC":p.visibility==="followers"?"FOLLOWERS":"PRIVATE";
-  const mine=p.user_id===session.user.id;
-  return '<article style="padding:14px;border:1px solid var(--line);background:var(--bg)"><header style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+(avatar?'<img src="'+escapeProfileText(avatar)+'" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:50%">':'<span style="width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold)">V</span>')+'<span style="min-width:0;flex:1"><strong style="font-size:13px">'+name+'</strong><small style="display:block;color:var(--muted);font-size:10px">'+escapeProfileText(date)+' · '+visibility+'</small></span>' +(mine?'<button type="button" class="filter delete-community-post" data-post-id="'+escapeProfileText(p.id)+'" style="font-size:10px">DELETE</button>':"")+'</header><p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px;margin:0 0 10px">'+escapeProfileText(p.body)+'</p>' +(image?'<img src="'+escapeProfileText(image)+'" alt="Post image" loading="lazy" style="display:block;width:100%;max-height:360px;object-fit:contain;background:#111;margin-top:8px">':"")+'</article>';
+  const visibility=p.visibility==="public"?"PUBLIC":p.visibility==="followers"?"FOLLOWERS":"PRIVATE",mine=p.user_id===session.user.id;
+  const postComments=commentsByPost.get(p.id)||[];
+  const commentHtml=postComments.map(x=>'<div style="padding:8px 0;border-top:1px solid var(--line);font-size:12px"><strong>'+escapeProfileText(commentProfiles.get(x.user_id)?.username||"COLLECTOR")+'</strong><span style="color:var(--muted);font-size:10px"> · '+escapeProfileText(new Date(x.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}))+'</span><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0;line-height:1.5">'+escapeProfileText(x.body)+'</p>' +(x.user_id===session.user.id?'<button type="button" class="filter delete-post-comment" data-comment-id="'+escapeProfileText(x.id)+'" style="font-size:9px;padding:4px 7px;margin-top:5px">DELETE</button>':"")+'</div>').join("");
+  return '<article data-post-id="'+escapeProfileText(p.id)+'" style="padding:14px;border:1px solid var(--line);background:var(--bg)"><header style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+(avatar?'<img src="'+escapeProfileText(avatar)+'" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:50%">':'<span style="width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold)">V</span>')+'<span style="min-width:0;flex:1"><strong style="font-size:13px">'+name+'</strong><small style="display:block;color:var(--muted);font-size:10px">'+escapeProfileText(date)+' · '+visibility+'</small></span>' +(mine?'<button type="button" class="filter delete-community-post" data-post-id="'+escapeProfileText(p.id)+'" style="font-size:10px">DELETE</button>':"")+'</header><p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px;margin:0 0 10px">'+escapeProfileText(p.body)+'</p>' +(image?'<img src="'+escapeProfileText(image)+'" alt="Post image" loading="lazy" style="display:block;width:100%;max-height:360px;object-fit:contain;background:#111;margin-top:8px">':"")+'<div style="display:flex;gap:8px;align-items:center;margin:12px 0 8px"><button type="button" class="filter community-like" data-post-id="'+escapeProfileText(p.id)+'" style="color:'+(liked.has(p.id)?"var(--gold)":"var(--muted)")+'">'+(liked.has(p.id)?"♥ LIKED":"♡ LIKE")+' · '+(likeCounts.get(p.id)||0)+'</button><span style="font-size:10px;color:var(--muted)">COMMENT · '+postComments.length+'</span></div><div class="post-comments">'+commentHtml+'</div><form class="post-comment-form" data-post-id="'+escapeProfileText(p.id)+'" style="display:flex;gap:7px;margin-top:10px"><input class="search" name="comment" maxlength="500" placeholder="コメントを書く…" required style="min-width:0;flex:1"><button class="filter" type="submit">SEND</button></form></article>';
  }).join("");
 }
 el("postImageFile").addEventListener("change",()=>{
@@ -590,7 +601,32 @@ el("communityPostForm").addEventListener("submit",async event=>{
  }catch(error){console.error("[COMMUNITY post create]",error);showNotice("投稿できませんでした。画像形式・サイズとログイン状態を確認してください。");}
  finally{button.disabled=false;button.textContent="POST";}
 });
+el("communityPostList").addEventListener("submit",async event=>{
+ const form=event.target.closest(".post-comment-form");if(!form||!session)return;event.preventDefault();
+ const postId=form.dataset.postId,input=form.elements.comment,body=input.value.trim();if(!body)return;
+ const button=form.querySelector("button");button.disabled=true;
+ const {error}=await db.from("community_post_comments").insert({post_id:postId,user_id:session.user.id,body});
+ if(error){console.error("[COMMUNITY comment]",error);showNotice("コメントを送信できませんでした。");button.disabled=false;return;}
+ await loadCommunityPosts();
+});
 el("communityPostList").addEventListener("click",async event=>{
+ const like=event.target.closest(".community-like");
+ if(like&&session){
+  const postId=like.dataset.postId;like.disabled=true;
+  const existing=like.textContent.includes("LIKED");
+  const result=existing?await db.from("community_post_likes").delete().eq("post_id",postId).eq("user_id",session.user.id):await db.from("community_post_likes").insert({post_id:postId,user_id:session.user.id});
+  if(result.error){console.error("[COMMUNITY like]",result.error);showNotice("LIKEを更新できませんでした。");like.disabled=false;return;}
+  await loadCommunityPosts();return;
+ }
+ const commentDelete=event.target.closest(".delete-post-comment");
+ if(commentDelete&&session){
+  if(!confirm("このコメントを削除しますか？"))return;
+  commentDelete.disabled=true;
+  const {error}=await db.from("community_post_comments").delete().eq("id",commentDelete.dataset.commentId).eq("user_id",session.user.id);
+  if(error){console.error("[COMMUNITY comment delete]",error);showNotice("コメントを削除できませんでした。");commentDelete.disabled=false;return;}
+  await loadCommunityPosts();return;
+ }
+
  const button=event.target.closest(".delete-community-post");if(!button||!session)return;
  if(!confirm("この投稿を削除しますか？"))return;
  button.disabled=true;
