@@ -61,7 +61,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
       <textarea class="search" id="profileBio" maxlength="500" rows="3" placeholder="Your story as a record collector..." style="display:block;width:100%;margin-top:6px;resize:vertical"></textarea>
     </label>
     <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">FAVORITE GENRES (select multiple)
-      <select class="search" id="profileGenres" multiple size="8" aria-label="Select favorite genres" style="display:block;width:100%;margin-top:6px;min-height:190px;padding:8px 12px;background-color:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px"><option value="HIP-HOP">HIP-HOP</option><option value="R&B">R&amp;B</option><option value="SOUL">SOUL</option><option value="FUNK">FUNK</option><option value="JAZZ">JAZZ</option><option value="DISCO">DISCO</option><option value="CITY POP">CITY POP</option><option value="NEO SOUL">NEO SOUL</option><option value="ROCK">ROCK</option><option value="HOUSE">HOUSE</option><option value="DEEP HOUSE">DEEP HOUSE</option><option value="TECH HOUSE">TECH HOUSE</option><option value="GARAGE">GARAGE</option><option value="UK GARAGE">UK GARAGE</option><option value="TECHNO">TECHNO</option><option value="DETROIT TECHNO">DETROIT TECHNO</option><option value="TRANCE">TRANCE</option><option value="ELECTRO">ELECTRO</option><option value="AMBIENT">AMBIENT</option><option value="BREAKBEAT">BREAKBEAT</option><option value="DRUM & BASS">DRUM &amp; BASS</option><option value="JUNGLE">JUNGLE</option><option value="REGGAE">REGGAE</option><option value="DUB">DUB</option><option value="DANCEHALL">DANCEHALL</option><option value="SKA">SKA</option><option value="AFROBEAT">AFROBEAT</option><option value="AFRO HOUSE">AFRO HOUSE</option><option value="LATIN">LATIN</option><option value="SALSA">SALSA</option><option value="BOSSA NOVA">BOSSA NOVA</option><option value="BLUES">BLUES</option><option value="GOSPEL">GOSPEL</option><option value="CLASSICAL">CLASSICAL</option><option value="AMERICAN FOLK">AMERICAN FOLK</option></select><small style="display:block;margin-top:5px;color:var(--muted)">好きなジャンルを複数選択できます / Select multiple genres</small>
+      <select class="search" id="profileGenres" multiple size="8" aria-label="Select favorite genres" style="display:none;width:100%;margin-top:6px;min-height:190px;padding:8px 12px;background-color:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px"><option value="HIP-HOP">HIP-HOP</option><option value="R&B">R&amp;B</option><option value="SOUL">SOUL</option><option value="FUNK">FUNK</option><option value="JAZZ">JAZZ</option><option value="DISCO">DISCO</option><option value="CITY POP">CITY POP</option><option value="NEO SOUL">NEO SOUL</option><option value="ROCK">ROCK</option><option value="HOUSE">HOUSE</option><option value="DEEP HOUSE">DEEP HOUSE</option><option value="TECH HOUSE">TECH HOUSE</option><option value="GARAGE">GARAGE</option><option value="UK GARAGE">UK GARAGE</option><option value="TECHNO">TECHNO</option><option value="DETROIT TECHNO">DETROIT TECHNO</option><option value="TRANCE">TRANCE</option><option value="ELECTRO">ELECTRO</option><option value="AMBIENT">AMBIENT</option><option value="BREAKBEAT">BREAKBEAT</option><option value="DRUM & BASS">DRUM &amp; BASS</option><option value="JUNGLE">JUNGLE</option><option value="REGGAE">REGGAE</option><option value="DUB">DUB</option><option value="DANCEHALL">DANCEHALL</option><option value="SKA">SKA</option><option value="AFROBEAT">AFROBEAT</option><option value="AFRO HOUSE">AFRO HOUSE</option><option value="LATIN">LATIN</option><option value="SALSA">SALSA</option><option value="BOSSA NOVA">BOSSA NOVA</option><option value="BLUES">BLUES</option><option value="GOSPEL">GOSPEL</option><option value="CLASSICAL">CLASSICAL</option><option value="AMERICAN FOLK">AMERICAN FOLK</option></select>
+      <div id="profileGenreChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"></div><small id="profileGenreCount" style="display:block;margin-top:6px;color:var(--muted)">0 genres selected</small><small style="display:block;margin-top:5px;color:var(--muted)">好きなジャンルを複数選択できます / Select multiple genres</small>
     </label>
     <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">FAVORITE ARTISTS (PUBLIC CATALOG)
       <select class="search" id="profileArtists" multiple size="7" aria-label="Select favorite artists from public catalog" style="display:block;width:100%;margin-top:6px;min-height:170px;padding:8px 12px;background-color:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px"></select>
@@ -262,6 +263,32 @@ el("profileAvatarFile").addEventListener("change",event=>{
  const preview=el("profileAvatarPreview");preview.src=URL.createObjectURL(file);preview.style.display="block";
  el("profileAvatarHelp").textContent=file.name+" を選択中。保存するとアップロードされます。";
 });
+function renderGenreCheckboxes(){
+ const select=el("profileGenres"),host=el("profileGenreChoices");
+ if(!select||!host||host.dataset.ready==="1")return;
+ host.dataset.ready="1";
+ host.innerHTML="";
+ Array.from(select.options).forEach((option,index)=>{
+  const label=document.createElement("label");
+  label.style.cssText="display:flex;align-items:center;gap:8px;padding:10px 9px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:12px;min-height:42px;cursor:pointer";
+  const input=document.createElement("input");input.type="checkbox";input.value=option.value;input.checked=option.selected;input.style.cssText="accent-color:var(--gold);width:17px;height:17px;flex:0 0 auto";
+  const text=document.createElement("span");text.textContent=option.textContent;
+  input.addEventListener("change",()=>{option.selected=input.checked;updateGenreCount();});
+  label.append(input,text);host.appendChild(label);
+ });
+ updateGenreCount();
+}
+function updateGenreCount(){
+ const select=el("profileGenres"),count=el("profileGenreCount");
+ if(!select||!count)return;
+ const n=Array.from(select.options).filter(o=>o.selected).length;
+ count.textContent=n+" genres selected";
+}
+function syncGenreCheckboxes(){
+ const select=el("profileGenres"),host=el("profileGenreChoices");if(!select||!host)return;
+ host.querySelectorAll('input[type="checkbox"]').forEach(input=>{const option=Array.from(select.options).find(o=>o.value===input.value);input.checked=!!option?.selected;});
+ updateGenreCount();
+}
 async function loadFavoriteArtistOptions(){
  const select=el("profileArtists");
  select.innerHTML="";
@@ -294,6 +321,7 @@ async function loadCollectorProfile(){
  el("profileCountry").value=data?.country||"";
  populateCities(data?.country||countrySelect.value,data?.city||"");
  Array.from(el("profileGenres").options).forEach(option=>{option.selected=(data?.favorite_genres||[]).includes(option.value);});
+ syncGenreCheckboxes();
  const savedArtists=data?.favorite_artists||[];
  const artistSelect=el("profileArtists");
  const existingArtistValues=new Set(Array.from(artistSelect.options).map(option=>option.value));
@@ -357,6 +385,7 @@ async function loadPublicCollectorProfiles(){
  list.innerHTML=(data||[]).map(renderPublicProfileCard).join("");
  if(!target)status.textContent=(data||[]).length?"公開中のコレクター":"まだ公開プロフィールはありません。プロフィールを登録するとここに表示されます。";
 }
+renderGenreCheckboxes();
 async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();await loadPublicCollectorProfiles();render();await prepareArticleAdd()}
 function authErrorMessage(error,mode){
  const code=error?.code||error?.name||'';
