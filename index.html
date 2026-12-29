@@ -460,8 +460,20 @@ async function loadPublicCollectorProfiles(){
    const {data:publicRecords,error:recordsError}=await db.from("user_records").select("record_id,added_at,records(artist,album,genre,cover_image_url,article_url)").eq("user_id",data.id).order("added_at",{ascending:false});
    if(recordsError){console.error("[PUBLIC COLLECTION]",recordsError);collectionHtml='<section style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="detail-label">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:12px">コレクションを読み込めませんでした。</p></section>';}
    else {
-    const rows=(publicRecords||[]).filter(row=>row.records).map(row=>{const r=row.records;const cover=r.cover_image_url?'<img src="'+escapeProfileText(r.cover_image_url)+'" alt="" style="width:58px;height:58px;object-fit:cover;border:1px solid var(--line)">':'<div style="width:58px;height:58px;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold)">VINYL</div>';const body='<span style="min-width:0"><strong style="display:block;overflow-wrap:anywhere">'+escapeProfileText(r.album)+'</strong><small style="display:block;color:var(--muted);margin-top:4px">'+escapeProfileText(r.artist)+' · '+escapeProfileText(r.genre||"")+'</small></span>';const content='<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">'+cover+body+'</div>';return r.article_url?'<a href="'+escapeProfileText(r.article_url)+'" target="_blank" rel="noopener" style="display:block;color:var(--ink);text-decoration:none">'+content+'</a>':content;}).join("");
-    collectionHtml='<section style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="detail-label">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:12px">'+(publicRecords||[]).length+' RECORDS</p>'+(rows||'<p style="color:var(--muted);font-size:12px">公開されているレコードはまだありません。</p>')+'</section>';
+    const genreOrder=["HIP-HOP","R&B","SOUL","FUNK","JAZZ","DISCO","CITY POP","NEO SOUL","ROCK"];
+    const grouped={};
+    (publicRecords||[]).filter(row=>row.records).forEach(row=>{const genre=(row.records.genre||"OTHER").trim()||"OTHER";(grouped[genre]||(grouped[genre]=[])).push(row.records);});
+    const orderedGenres=[...genreOrder.filter(genre=>grouped[genre]),...Object.keys(grouped).filter(genre=>!genreOrder.includes(genre)).sort()];
+    const genreSections=orderedGenres.map(genre=>{
+     const items=grouped[genre].map(r=>{
+      const cover=r.cover_image_url?'<img src="'+escapeProfileText(r.cover_image_url)+'" alt="" loading="lazy" style="width:44px;height:44px;flex:0 0 44px;object-fit:cover;border:1px solid var(--line)">':'<div style="width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);font-size:9px">VINYL</div>';
+      const body='<span style="min-width:0;flex:1"><strong style="display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere">'+escapeProfileText(r.album)+'</strong><small style="display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.35">'+escapeProfileText(r.artist)+'</small></span>';
+      const content='<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)">'+cover+body+'</div>';
+      return r.article_url?'<a href="'+escapeProfileText(r.article_url)+'" target="_blank" rel="noopener" style="display:block;color:var(--ink);text-decoration:none">'+content+'</a>':content;
+     }).join("");
+     return '<section style="margin-top:14px"><div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:3px"><strong style="font-size:12px;letter-spacing:2px;color:var(--gold)">'+escapeProfileText(genre)+'</strong><small style="font-size:10px;color:var(--muted)">'+grouped[genre].length+' RECORDS</small></div>'+items+'</section>';
+    }).join("");
+    collectionHtml='<section style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><div class="detail-label" style="margin-bottom:5px">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:11px;margin:0 0 8px">'+(publicRecords||[]).filter(row=>row.records).length+' RECORDS · '+orderedGenres.length+' GENRES</p>'+(genreSections||'<p style="color:var(--muted);font-size:12px">公開されているレコードはまだありません。</p>')+'</section>';
    }
   }
   detail.innerHTML+=collectionHtml;
