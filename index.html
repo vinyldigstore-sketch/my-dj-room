@@ -417,7 +417,7 @@ async function loadPublicCollectorProfiles(){
    const {data:existingFollow}=await db.from("follows").select("following_id").eq("follower_id",session.user.id).eq("following_id",data.id).maybeSingle();
    detailFollow='<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(data.id)+'" style="margin:10px 0">'+(existingFollow?"FOLLOWING":"FOLLOW")+'</button>';
   }
-  detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3>'+detailFollow+<p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
+  detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3>'+detailFollow+'<p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
   detail.style.display="block";status.textContent="公開コレクタープロフィール";
  }
  const {data,error}=await db.from("profiles").select("id,username,avatar_url,country,city").order("username").limit(60);
