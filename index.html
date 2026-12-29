@@ -561,12 +561,18 @@ el("notificationList").addEventListener("click",async event=>{
   post.scrollIntoView({behavior:"smooth",block:"center"});
   post.style.outline="2px solid var(--gold)";
   setTimeout(()=>post.style.outline="",2600);
+  let destinationReached=true;
   if(commentId){
    const target=post.querySelector('[data-comment-root="'+CSS.escape(commentId)+'"],[data-comment-id="'+CSS.escape(commentId)+'"]');
-   if(target)setTimeout(()=>{target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="2px solid var(--gold)";target.style.background="rgba(184,160,112,.16)";setTimeout(()=>{target.style.outline="";target.style.background="";},3000);},450);
-   else showNotice("投稿は開きましたが、対象コメントは表示できませんでした。");
+   if(target){setTimeout(()=>{target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="2px solid var(--gold)";target.style.background="rgba(184,160,112,.16)";setTimeout(()=>{target.style.outline="";target.style.background="";},3000);},450);}
+   else{destinationReached=false;showNotice("投稿は開きましたが、対象コメントが見つからないため通知は残しました。");}
   }
- }else showNotice("この投稿は閲覧権限がないか、削除されています。");
+  if(destinationReached){
+   const {error:deleteError}=await db.from("community_notifications").delete().eq("id",id).eq("recipient_id",session.user.id);
+   if(deleteError){console.error("[COMMUNITY notification delete]",deleteError);showNotice("移動しましたが通知を削除できませんでした。");}
+   await loadCommunityNotifications();
+  }
+ }else showNotice("この投稿は閲覧権限がないか、削除されています。通知は残しています。");
 });
 async function loadCommunityPosts(focusPostId=null){
  const panel=el("communityFeed"),list=el("communityPostList"),status=el("communityPostStatus");
