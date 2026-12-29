@@ -552,20 +552,36 @@ el("notificationToggle").addEventListener("click",()=>{const list=el("notificati
 el("notificationList").addEventListener("click",async event=>{
  const item=event.target.closest(".notification-item");if(!item||!session)return;
  const id=item.dataset.notificationId,postId=item.dataset.postId,commentId=item.dataset.commentId;
+ item.disabled=true;
  const {error}=await db.from("community_notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",session.user.id);
  if(error)console.error("[COMMUNITY notification read]",error);
- await loadCommunityNotifications();
- const post=el("communityPostList").querySelector('[data-post-id="'+postId+'"]');
- if(post){post.scrollIntoView({behavior:"smooth",block:"center"});post.style.outline="1px solid var(--gold)";setTimeout(()=>post.style.outline="",2200);if(commentId){const target=post.querySelector('[data-comment-root="'+commentId+'"],[data-comment-id="'+commentId+'"]');if(target)setTimeout(()=>{target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="1px solid var(--gold)";target.style.background="rgba(184,160,112,.12)";setTimeout(()=>{target.style.outline="";target.style.background="";},2600);},350);}}
- else showNotice("元の投稿は現在の表示対象にありません。");
+ await loadCommunityPosts(postId);
+ const post=el("communityPostList").querySelector('article[data-post-id="'+CSS.escape(postId)+'"]');
+ if(post){
+  post.scrollIntoView({behavior:"smooth",block:"center"});
+  post.style.outline="2px solid var(--gold)";
+  setTimeout(()=>post.style.outline="",2600);
+  if(commentId){
+   const target=post.querySelector('[data-comment-root="'+CSS.escape(commentId)+'"],[data-comment-id="'+CSS.escape(commentId)+'"]');
+   if(target)setTimeout(()=>{target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="2px solid var(--gold)";target.style.background="rgba(184,160,112,.16)";setTimeout(()=>{target.style.outline="";target.style.background="";},3000);},450);
+   else showNotice("投稿は開きましたが、対象コメントは表示できませんでした。");
+  }
+ }else showNotice("この投稿は閲覧権限がないか、削除されています。");
 });
-async function loadCommunityPosts(){
+async function loadCommunityPosts(focusPostId=null){
  const panel=el("communityFeed"),list=el("communityPostList"),status=el("communityPostStatus");
  if(!session){panel.style.display="none";list.innerHTML="";return;}
  panel.style.display="block";status.textContent="投稿を読み込み中…";
  const {data:posts,error}=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").order("created_at",{ascending:false}).limit(30);
  if(error){console.error("[COMMUNITY posts]",error);status.textContent="投稿を読み込めませんでした。";return;}
- const ids=[...new Set((posts||[]).map(p=>p.user_id))],postIds=(posts||[]).map(p=>p.id);
+ let visiblePosts=feedPosts;
+ if(focusPostId&&!visiblePosts.some(p=>p.id===focusPostId)){
+  const focused=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").eq("id",focusPostId).maybeSingle();
+  if(focused.error)console.error("[COMMUNITY focused post]",focused.error);
+  if(focused.data)visiblePosts=[focused.data,...visiblePosts];
+ }
+ const feedPosts=visiblePosts;
+ const ids=[...new Set(feedPosts.map(p=>p.user_id))],postIds=feedPosts.map(p=>p.id);
  let profiles=[],likes=[],comments=[];
  if(ids.length){const result=await db.from("profiles").select("id,username,avatar_url").in("id",ids);if(result.error)console.error("[COMMUNITY post profiles]",result.error);profiles=result.data||[];}
  if(postIds.length){
@@ -580,7 +596,7 @@ async function loadCommunityPosts(){
  const missingIds=commentIds.filter(id=>!commentProfiles.has(id));
  if(missingIds.length){const r=await db.from("profiles").select("id,username").in("id",missingIds);(r.data||[]).forEach(p=>commentProfiles.set(p.id,p));}
  const byId=new Map(profiles.map(p=>[p.id,p])),imageUrls=new Map();
- for(const p of (posts||[])){
+ for(const p of feedPosts){
   if(!p.image_url)continue;
   if(/^https:\/\//i.test(p.image_url)){imageUrls.set(p.id,p.image_url);continue;}
   const {data:signed,error:signedError}=await db.storage.from("community-post-images").createSignedUrl(p.image_url,3600);
@@ -589,8 +605,8 @@ async function loadCommunityPosts(){
  const likeCounts=new Map(),liked=new Set(),commentsByPost=new Map();
  likes.forEach(x=>{likeCounts.set(x.post_id,(likeCounts.get(x.post_id)||0)+1);if(x.user_id===session.user.id)liked.add(x.post_id);});
  comments.forEach(x=>{if(!commentsByPost.has(x.post_id))commentsByPost.set(x.post_id,[]);commentsByPost.get(x.post_id).push(x);});
- status.textContent=(posts||[]).length?((posts||[]).length+" POSTS · LATEST FIRST"):"まだ投稿はありません。最初のDIGをシェアしましょう。";
- list.innerHTML=(posts||[]).map(p=>{
+ status.textContent=feedPosts.length?(feedPosts.length+" POSTS · LATEST FIRST"):"まだ投稿はありません。最初のDIGをシェアしましょう。";
+ list.innerHTML=feedPosts.map(p=>{
   const profile=byId.get(p.user_id),name=escapeProfileText(profile?.username||"VINYL DIG COLLECTOR"),avatar=safePostUrl(profile?.avatar_url||""),image=imageUrls.get(p.id)||"";
   const date=new Date(p.created_at).toLocaleString("ja-JP",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
   const visibility=p.visibility==="public"?"PUBLIC":p.visibility==="followers"?"FOLLOWERS":"PRIVATE",mine=p.user_id===session.user.id;
