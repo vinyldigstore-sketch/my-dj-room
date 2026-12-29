@@ -476,7 +476,9 @@ async function loadPublicCollectorProfiles(){
     collectionHtml='<section style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><div class="detail-label" style="margin-bottom:5px">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:11px;margin:0 0 8px">'+(publicRecords||[]).filter(row=>row.records).length+' RECORDS · '+orderedGenres.length+' GENRES</p>'+(genreSections||'<p style="color:var(--muted);font-size:12px">公開されているレコードはまだありません。</p>')+'</section>';
    }
   }
-  detail.innerHTML+=collectionHtml;
+  detail.querySelector("#publicCollectionSection")?.remove();
+  collectionHtml=collectionHtml.replace("<section ", '<section id="publicCollectionSection" ');
+  detail.insertAdjacentHTML("beforeend",collectionHtml);
   detail.style.display="block";status.textContent="公開コレクタープロフィール";
   }
  }
