@@ -643,13 +643,27 @@ el("communityPostForm").addEventListener("submit",async event=>{
  finally{button.disabled=false;button.textContent="POST";}
 });
 el("communityPostList").addEventListener("submit",async event=>{
- const form=event.target.closest(".post-comment-form,.post-reply-form");if(!form||!session)return;event.preventDefault();
- const postId=form.dataset.postId,input=form.elements.comment,body=input.value.trim();if(!body)return;
- const button=form.querySelector("button");button.disabled=true;
+ const form=event.target;
+ if(!form.matches(".post-comment-form,.post-reply-form")||!session)return;
+ event.preventDefault();
+ const postId=form.dataset.postId;
+ const input=form.querySelector('input[name="comment"]');
+ const body=(input?.value||"").trim();
  const parentCommentId=form.dataset.parentCommentId||null;
- const {error}=await db.from("community_post_comments").insert({post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId});
- if(error){console.error("[COMMUNITY comment]",error);showNotice("コメントを送信できませんでした。");button.disabled=false;return;}
- await loadCommunityPosts();
+ if(!postId||!input||!body){showNotice("返信内容を確認してください。");return;}
+ const button=form.querySelector('button[type="submit"]');
+ if(button){button.disabled=true;button.textContent="SENDING…";}
+ try{
+  const payload={post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId};
+  const {error}=await db.from("community_post_comments").insert(payload);
+  if(error)throw error;
+  await loadCommunityPosts();
+  showNotice(parentCommentId?"返信しました。":"コメントしました。");
+ }catch(error){
+  console.error("[COMMUNITY comment/reply]",{message:error?.message,code:error?.code,details:error?.details,hint:error?.hint});
+  showNotice("送信できませんでした："+(error?.message||"通信エラー"));
+  if(button){button.disabled=false;button.textContent="SEND";}
+ }
 });
 el("communityPostList").addEventListener("click",async event=>{
  const reply=event.target.closest(".reply-comment");
