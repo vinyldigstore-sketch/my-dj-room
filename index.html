@@ -50,7 +50,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
       <select class="search" id="profileCountry" aria-label="Select your country" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;-webkit-appearance:menulist;appearance:menulist;cursor:pointer;background-color:var(--panel);color:var(--ink)"><option value="">▼ 国・地域を選択 / Select country</option></select><span style="display:block;font-size:10px;color:var(--muted);margin-top:4px">タップして国・地域を選択してください</span>
     </label>
     <label style="font-size:10px;color:var(--muted)">CITY
-      <input class="search" id="profileCity" maxlength="80" placeholder="Kyoto" style="display:block;width:100%;margin-top:6px">
+      <select class="search" id="profileCity" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;-webkit-appearance:menulist;appearance:menulist;cursor:pointer;background-color:var(--panel);color:var(--ink)"><option value="">国を先に選択してください</option></select><input class="search" id="profileCityOther" maxlength="80" placeholder="都市名を入力 / Enter city" style="display:none;width:100%;margin-top:8px">
     </label>
     <div style="font-size:10px;color:var(--muted)">プロフィール写真
       <label for="profileAvatarFile" class="filter" style="display:inline-block;margin-top:6px">写真を選択する</label>
@@ -176,6 +176,62 @@ const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
 countryCodes.map(code=>({code,name:countryNames.of(code)})).filter(item=>item.name&&item.name!==item.code).sort((a,b)=>a.name.localeCompare(b.name)).forEach(item=>{
  const option=document.createElement("option");option.value=item.name;option.textContent=item.name;countrySelect.appendChild(option);
 });
+const cityOptions={
+ "Japan":["Tokyo","Osaka","Kyoto","Yokohama","Nagoya","Sapporo","Fukuoka","Kobe","Nara","Sendai","Hiroshima","Okinawa"],
+ "France":["Paris","Lyon","Marseille","Toulouse","Nice","Bordeaux","Lille","Strasbourg","Nantes"],
+ "United States":["New York","Los Angeles","Chicago","San Francisco","Seattle","Boston","Miami","Washington, D.C.","Austin","Portland","Philadelphia","San Diego"],
+ "Germany":["Berlin","Hamburg","Munich","Cologne","Frankfurt","Düsseldorf","Stuttgart","Leipzig","Dresden"],
+ "United Kingdom":["London","Manchester","Liverpool","Birmingham","Bristol","Edinburgh","Glasgow","Leeds","Brighton"],
+ "Italy":["Rome","Milan","Florence","Venice","Naples","Turin","Bologna","Palermo"],
+ "Spain":["Madrid","Barcelona","Valencia","Seville","Bilbao","Málaga"],
+ "Netherlands":["Amsterdam","Rotterdam","The Hague","Utrecht","Eindhoven"],
+ "Canada":["Toronto","Vancouver","Montreal","Ottawa","Calgary","Edmonton","Quebec City"],
+ "Australia":["Sydney","Melbourne","Brisbane","Perth","Adelaide","Canberra"],
+ "South Korea":["Seoul","Busan","Incheon","Daegu","Jeju"],
+ "China":["Shanghai","Beijing","Guangzhou","Shenzhen","Chengdu","Hong Kong"],
+ "Taiwan":["Taipei","Kaohsiung","Taichung","Tainan"],
+ "Sweden":["Stockholm","Gothenburg","Malmö"],
+ "Denmark":["Copenhagen","Aarhus","Odense"],
+ "Norway":["Oslo","Bergen","Trondheim"],
+ "Switzerland":["Zurich","Geneva","Basel","Bern","Lausanne"],
+ "Belgium":["Brussels","Antwerp","Ghent","Bruges"],
+ "Portugal":["Lisbon","Porto","Coimbra"],
+ "Ireland":["Dublin","Cork","Galway"],
+ "Brazil":["São Paulo","Rio de Janeiro","Brasília","Salvador","Curitiba"],
+ "Mexico":["Mexico City","Guadalajara","Monterrey","Puebla"],
+ "Argentina":["Buenos Aires","Córdoba","Rosario"],
+ "India":["Mumbai","Delhi","Bengaluru","Kolkata","Chennai","Hyderabad"],
+ "Singapore":["Singapore"],
+ "Thailand":["Bangkok","Chiang Mai","Phuket","Pattaya"],
+ "Indonesia":["Jakarta","Bandung","Surabaya","Bali","Yogyakarta"],
+ "New Zealand":["Auckland","Wellington","Christchurch"],
+ "South Africa":["Johannesburg","Cape Town","Durban","Pretoria"],
+ "Turkey":["Istanbul","Ankara","Izmir","Antalya"],
+ "United Arab Emirates":["Dubai","Abu Dhabi","Sharjah"],
+ "Poland":["Warsaw","Kraków","Gdańsk","Wrocław"],
+ "Austria":["Vienna","Salzburg","Graz"],
+ "Greece":["Athens","Thessaloniki"],
+ "Czechia":["Prague","Brno"],
+ "Malaysia":["Kuala Lumpur","Penang","Johor Bahru"],
+ "Philippines":["Manila","Cebu City","Davao City"],
+ "Vietnam":["Ho Chi Minh City","Hanoi","Da Nang"],
+ "Russia":["Moscow","Saint Petersburg","Kazan"],
+ "Japan":["Tokyo","Osaka","Kyoto","Yokohama","Nagoya","Sapporo","Fukuoka","Kobe","Nara","Sendai","Hiroshima","Okinawa"]
+};
+const citySelect=el("profileCity");
+const cityOther=el("profileCityOther");
+function populateCities(country,selected=""){
+ const cities=cityOptions[country]||[];
+ citySelect.innerHTML="";
+ const prompt=document.createElement("option");prompt.value="";prompt.textContent=cities.length?"都市を選択してください":"都市候補なし（その他から入力）";citySelect.appendChild(prompt);
+ cities.forEach(city=>{const option=document.createElement("option");option.value=city;option.textContent=city;citySelect.appendChild(option);});
+ const other=document.createElement("option");other.value="__other__";other.textContent="その他の都市を入力…";citySelect.appendChild(other);
+ if(selected&&cities.includes(selected)){citySelect.value=selected;cityOther.style.display="none";cityOther.value="";}
+ else if(selected){citySelect.value="__other__";cityOther.style.display="block";cityOther.value=selected;}
+ else{citySelect.value="";cityOther.style.display="none";cityOther.value="";}
+}
+countrySelect.addEventListener("change",()=>populateCities(countrySelect.value));
+citySelect.addEventListener("change",()=>{const isOther=citySelect.value==="__other__";cityOther.style.display=isOther?"block":"none";if(!isOther)cityOther.value="";});
 let selectedAvatarFile=null;
 el("profileAvatarFile").addEventListener("change",event=>{
  const file=event.target.files&&event.target.files[0]||null;
@@ -201,7 +257,7 @@ async function loadCollectorProfile(){
  el("profileAvatarHelp").textContent=data?.avatar_url?"登録済みの写真です。新しい写真を選ぶと差し替わります。":"スマホの写真ライブラリから選べます。JPG・PNG・WebP、8MBまで。";
  el("profileBio").value=data?.bio||"";
  el("profileCountry").value=data?.country||"";
- el("profileCity").value=data?.city||"";
+ populateCities(data?.country||countrySelect.value,data?.city||"");
  el("profileGenres").value=(data?.favorite_genres||[]).join(", ");
  el("profileArtists").value=(data?.favorite_artists||[]).join(", ");
 }
@@ -223,7 +279,7 @@ el("profileForm").addEventListener("submit",async event=>{
    const publicData=db.storage.from("personal-record-covers").getPublicUrl(path);
    avatarUrl=publicData.data.publicUrl;
   }
-  const payload={id:session.user.id,username:el("profileUsername").value.trim(),avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:el("profileCity").value.trim()||null,favorite_genres:splitList(el("profileGenres").value),favorite_artists:splitList(el("profileArtists").value)};
+  const payload={id:session.user.id,username:el("profileUsername").value.trim(),avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:(citySelect.value==="__other__"?cityOther.value:citySelect.value).trim()||null,favorite_genres:splitList(el("profileGenres").value),favorite_artists:splitList(el("profileArtists").value)};
   const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
   if(error)throw error;
   el("profileStatus").textContent="プロフィールを保存しました。";
