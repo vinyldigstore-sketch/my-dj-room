@@ -116,7 +116,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  
  <div id="directMessages" style="margin:12px 0 16px;padding:12px;border:1px solid var(--line)">
   <button type="button" id="dmToggle" class="filter" style="width:100%;text-align:left">DIRECT MESSAGES <span id="dmUnread" style="color:var(--gold)">0</span></button>
-  <div id="dmPanel" style="display:none;margin-top:10px">
+  <div id="dmPanel" style="display:none;margin-top:10px"><p id="dmLiveNotice" aria-live="polite" style="display:none;color:var(--gold);font-size:11px;margin:0 0 8px">NEW MESSAGE</p>
    <div id="dmConversationList" style="display:grid;gap:6px"></div>
    <div id="dmThread" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong id="dmThreadTitle" style="font-size:13px"></strong><button type="button" class="filter" id="dmBack">BACK</button></div>
@@ -549,6 +549,29 @@ function safePostUrl(value){
 }
 
 let activeDmPartner=null,activeDmPartnerName="";
+
+let dmRealtimeChannel=null;
+async function startDmRealtime(){
+ if(!session||!db)return;
+ if(dmRealtimeChannel){await db.removeChannel(dmRealtimeChannel);dmRealtimeChannel=null;}
+ const userId=session.user.id;
+ dmRealtimeChannel=db.channel("direct-messages-"+userId)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+userId},async payload=>{
+   const message=payload.new;if(!message||message.sender_id===userId)return;
+   const notice=el("dmLiveNotice");if(notice){notice.textContent="NEW MESSAGE RECEIVED";notice.style.display="block";}
+   await loadDirectMessages();
+   if(activeDmPartner===message.sender_id&&el("dmPanel").style.display!=="none"){
+    await openDirectMessage(message.sender_id,activeDmPartnerName);
+   }else{
+    el("dmUnread").textContent=" "+(Number((el("dmUnread").textContent.match(/\\d+/)||["0"])[0])+1)+" NEW";
+   }
+  })
+  .subscribe(status=>{console.info("[DM realtime]",status);});
+}
+async function stopDmRealtime(){
+ if(dmRealtimeChannel&&db){await db.removeChannel(dmRealtimeChannel);dmRealtimeChannel=null;}
+}
+
 async function loadDirectMessages(){
  if(!session)return;
  const {data:messages,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+session.user.id+",recipient_id.eq."+session.user.id).order("created_at",{ascending:false}).limit(100);
@@ -799,7 +822,7 @@ el("communityPostList").addEventListener("click",async event=>{
  if(error){console.error("[COMMUNITY post delete]",error);showNotice("投稿を削除できませんでした。");button.disabled=false;return;}
  await loadCommunityPosts();showNotice("投稿を削除しました。");
 });
-async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();await loadPublicCollectorProfiles();await loadCommunityPosts();await loadDirectMessages();render();await prepareArticleAdd()}
+async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();await loadPublicCollectorProfiles();await loadCommunityPosts();await loadDirectMessages();if(session)await startDmRealtime();else await stopDmRealtime();render();await prepareArticleAdd()}
 function authErrorMessage(error,mode){
  const code=error?.code||error?.name||'';
  const message=String(error?.message||'');
