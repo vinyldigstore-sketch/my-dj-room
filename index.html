@@ -255,10 +255,25 @@ el("profileAvatarFile").addEventListener("change",event=>{
  const preview=el("profileAvatarPreview");preview.src=URL.createObjectURL(file);preview.style.display="block";
  el("profileAvatarHelp").textContent=file.name+" を選択中。保存するとアップロードされます。";
 });
+async function loadFavoriteArtistOptions(){
+ const select=el("profileArtists");
+ select.innerHTML="";
+ const {data,error}=await db.from("records").select("artist").eq("is_published",true).not("artist","is",null).order("artist");
+ if(error){
+  console.error("[MY PROFILE artists]",error);
+  select.innerHTML='<option value="" disabled>アーティスト一覧を読み込めませんでした</option>';
+  return false;
+ }
+ const names=[...new Set((data||[]).map(row=>(row.artist||"").trim()).filter(Boolean))];
+ names.forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;select.appendChild(option);});
+ if(!names.length)select.innerHTML='<option value="" disabled>公開カタログにアーティストがありません</option>';
+ return true;
+}
 async function loadCollectorProfile(){
  const panel=el("profilePanel");panel.style.display=session?"block":"none";
  if(!session)return;
  el("profileSaveMessage").textContent="";
+ await loadFavoriteArtistOptions();
  const {data,error}=await db.from("profiles").select("username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
  if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
  el("profileStatus").textContent=data?"コレクター情報を編集できます。":"はじめまして。ユーザー名を登録して、コレクタープロフィールを作成しましょう。";
