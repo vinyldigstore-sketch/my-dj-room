@@ -221,14 +221,18 @@ const cityOptions={
 const citySelect=el("profileCity");
 const cityOther=el("profileCityOther");
 function populateCities(country,selected=""){
- const cities=cityOptions[country]||[];
+ const normalizedCountry=(country||"").trim();
+ const normalizedCity=(selected||"").trim();
+ const cities=cityOptions[normalizedCountry]||[];
  citySelect.innerHTML="";
- const prompt=document.createElement("option");prompt.value="";prompt.textContent=cities.length?"都市を選択してください":"都市候補なし（その他から入力）";citySelect.appendChild(prompt);
+ const prompt=document.createElement("option");prompt.value="";prompt.textContent=cities.length?"都市を選択してください":"都市候補なし";citySelect.appendChild(prompt);
  cities.forEach(city=>{const option=document.createElement("option");option.value=city;option.textContent=city;citySelect.appendChild(option);});
  const other=document.createElement("option");other.value="__other__";other.textContent="その他の都市を入力…";citySelect.appendChild(other);
- if(selected&&cities.includes(selected)){citySelect.value=selected;cityOther.style.display="none";cityOther.value="";}
- else if(selected){citySelect.value="__other__";cityOther.style.display="block";cityOther.value=selected;}
- else{citySelect.value="";cityOther.style.display="none";cityOther.value="";}
+ const matchedCity=cities.find(city=>city.toLowerCase()===normalizedCity.toLowerCase());
+ if(matchedCity){citySelect.value=matchedCity;cityOther.value="";cityOther.style.display="none";}
+ else if(normalizedCity){citySelect.value="__other__";cityOther.value=normalizedCity;cityOther.style.display="block";}
+ else{citySelect.value="";cityOther.value="";cityOther.style.display="none";}
+ citySelect.style.display="block";
 }
 countrySelect.addEventListener("change",()=>populateCities(countrySelect.value));
 citySelect.addEventListener("change",()=>{const isOther=citySelect.value==="__other__";cityOther.style.display=isOther?"block":"none";if(!isOther)cityOther.value="";});
