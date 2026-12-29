@@ -574,7 +574,7 @@ async function loadCommunityPosts(focusPostId=null){
  panel.style.display="block";status.textContent="投稿を読み込み中…";
  const {data:posts,error}=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").order("created_at",{ascending:false}).limit(30);
  if(error){console.error("[COMMUNITY posts]",error);status.textContent="投稿を読み込めませんでした。";return;}
- let visiblePosts=feedPosts;
+ let visiblePosts=posts||[];
  if(focusPostId&&!visiblePosts.some(p=>p.id===focusPostId)){
   const focused=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").eq("id",focusPostId).maybeSingle();
   if(focused.error)console.error("[COMMUNITY focused post]",focused.error);
