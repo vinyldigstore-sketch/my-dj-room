@@ -360,6 +360,7 @@ async function loadCollectorProfile(){
  const existingArtistValues=new Set(Array.from(artistSelect.options).map(option=>option.value));
  savedArtists.forEach(name=>{if(name&&!existingArtistValues.has(name)){const option=document.createElement("option");option.value=name;option.textContent=name+" (saved)";artistSelect.appendChild(option);}});
  Array.from(artistSelect.options).forEach(option=>{option.selected=savedArtists.includes(option.value);});
+ renderFavoriteArtistDropdown();
 }
 el("profileForm").addEventListener("submit",async event=>{
  event.preventDefault();
