@@ -562,8 +562,6 @@ async function startDmRealtime(){
    await loadDirectMessages();
    if(activeDmPartner===message.sender_id&&el("dmPanel").style.display!=="none"){
     await openDirectMessage(message.sender_id,activeDmPartnerName);
-   }else{
-    el("dmUnread").textContent=" "+(Number((el("dmUnread").textContent.match(/\\d+/)||["0"])[0])+1)+" NEW";
    }
   })
   .subscribe(status=>{console.info("[DM realtime]",status);});
