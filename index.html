@@ -52,9 +52,11 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
     <label style="font-size:10px;color:var(--muted)">CITY
       <input class="search" id="profileCity" maxlength="80" placeholder="Kyoto" style="display:block;width:100%;margin-top:6px">
     </label>
-    <label style="font-size:10px;color:var(--muted)">AVATAR IMAGE URL
-      <input class="search" id="profileAvatar" type="url" maxlength="500" placeholder="https://..." style="display:block;width:100%;margin-top:6px">
-    </label>
+    <div style="font-size:10px;color:var(--muted)">プロフィール写真
+      <label for="profileAvatarFile" class="filter" style="display:inline-block;margin-top:6px">写真を選択する</label>
+      <input id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:8px;color:var(--muted);font-size:11px">
+      <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><img id="profileAvatarPreview" alt="プロフィール写真プレビュー" style="display:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)"><span id="profileAvatarHelp" style="font-size:10px;line-height:1.6;color:var(--muted)">スマホの写真ライブラリから選べます。JPG・PNG・WebP、8MBまで。</span></div>
+    </div>
     <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">ABOUT ME
       <textarea class="search" id="profileBio" maxlength="500" rows="3" placeholder="Your story as a record collector..." style="display:block;width:100%;margin-top:6px;resize:vertical"></textarea>
     </label>
@@ -168,6 +170,17 @@ function hideAddConfirmation(){el("addConfirm").style.display="none";pendingAddI
 async function prepareArticleAdd(){const params=new URLSearchParams(location.search);const id=params.get("add");if(!id){hideAddConfirmation();return;}const record=records.find(r=>r.id===id);if(!record){hideAddConfirmation();showNotice("記事からの登録情報を確認できませんでした。");return;}pendingAddId=id;if(!session){el("addConfirm").style.display="none";showNotice("記事からのレコード追加を受け取りました。ログイン後に、追加するかどうかを選べます。ログインだけでは登録されません。");return;}el("addNotice").style.display="none";el("addConfirmText").textContent=record.artist+" — "+record.title+" をMY COLLECTIONに追加しますか？";el("addConfirm").style.display="block";el("confirmAddButton").disabled=false;el("confirmAddButton").textContent="MY COLLECTIONに追加する"}
 async function confirmArticleAdd(){if(addConfirmationBusy||!pendingAddId)return;addConfirmationBusy=true;const button=el("confirmAddButton");button.disabled=true;button.textContent="追加中…";try{const record=records.find(r=>r.id===pendingAddId);if(!record){showNotice("レコード情報を確認できませんでした。");return;}const {data:auth}=await db.auth.getSession();session=auth.session;if(!session){showNotice("登録するにはログインしてください。");return;}const dbId=recordIds.get(record.articleSlug);if(!dbId){showNotice("公開カタログの準備中です。少し時間をおいて再度お試しください。");return;}const {data,error}=await db.rpc("add_record_to_my_room",{p_record_id:dbId});if(error){console.error(error);showNotice("登録できませんでした: "+error.message);return;}trackEvent("collection_add",{artist:record.artist,album:record.title,genre:record.genre});await refreshOwned();hideAddConfirmation();clearAddParameter();view="collection";render();showNotice(data?"追加しました: "+record.artist+" — "+record.title:"このレコードはすでにMY RECORD COLLECTIONに登録されています。");}catch(error){console.error("[MY DJ ROOM add confirmation]",error);showNotice("登録処理に失敗しました。時間をおいて再度お試しください。");}finally{addConfirmationBusy=false;if(pendingAddId){button.disabled=false;button.textContent="MY COLLECTIONに追加する";}}}
 function cancelArticleAdd(){hideAddConfirmation();clearAddParameter();showNotice("追加をキャンセルしました。MY COLLECTIONは変更していません。")}
+let selectedAvatarFile=null;
+el("profileAvatarFile").addEventListener("change",event=>{
+ const file=event.target.files&&event.target.files[0]||null;
+ selectedAvatarFile=null;
+ if(!file)return;
+ if(["image/jpeg","image/png","image/webp"].indexOf(file.type)<0){event.target.value="";el("profileAvatarHelp").textContent="JPG・PNG・WebP形式の写真を選択してください。";return;}
+ if(file.size>8*1024*1024){event.target.value="";el("profileAvatarHelp").textContent="写真は8MB以下にしてください。";return;}
+ selectedAvatarFile=file;
+ const preview=el("profileAvatarPreview");preview.src=URL.createObjectURL(file);preview.style.display="block";
+ el("profileAvatarHelp").textContent=file.name+" を選択中。保存するとアップロードされます。";
+});
 async function loadCollectorProfile(){
  const panel=el("profilePanel");panel.style.display=session?"block":"none";
  if(!session)return;
@@ -176,7 +189,10 @@ async function loadCollectorProfile(){
  if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
  el("profileStatus").textContent=data?"コレクター情報を編集できます。":"はじめまして。ユーザー名を登録して、コレクタープロフィールを作成しましょう。";
  el("profileUsername").value=data?.username||"";
- el("profileAvatar").value=data?.avatar_url||"";
+ el("profileAvatarFile").value="";
+ el("profileAvatarPreview").src=data?.avatar_url||"";
+ el("profileAvatarPreview").style.display=data?.avatar_url?"block":"none";
+ el("profileAvatarHelp").textContent=data?.avatar_url?"登録済みの写真です。新しい写真を選ぶと差し替わります。":"スマホの写真ライブラリから選べます。JPG・PNG・WebP、8MBまで。";
  el("profileBio").value=data?.bio||"";
  el("profileCountry").value=data?.country||"";
  el("profileCity").value=data?.city||"";
@@ -188,11 +204,24 @@ el("profileForm").addEventListener("submit",async event=>{
  if(!session){el("profileSaveMessage").textContent="ログインしてください。";return;}
  const button=el("saveProfile");button.disabled=true;button.textContent="SAVING…";el("profileSaveMessage").textContent="";
  const splitList=value=>value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20);
- const payload={id:session.user.id,username:el("profileUsername").value.trim(),avatar_url:el("profileAvatar").value.trim()||null,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:el("profileCity").value.trim()||null,favorite_genres:splitList(el("profileGenres").value),favorite_artists:splitList(el("profileArtists").value)};
+ let avatarUrl=null;
  try{
+  const {data:existingProfile,error:profileReadError}=await db.from("profiles").select("avatar_url").eq("id",session.user.id).maybeSingle();
+  if(profileReadError)throw profileReadError;
+  avatarUrl=existingProfile&&existingProfile.avatar_url||null;
+  if(selectedAvatarFile){
+   const ext=selectedAvatarFile.type==="image/png"?"png":selectedAvatarFile.type==="image/webp"?"webp":"jpg";
+   const path=session.user.id+"/avatar-"+Date.now()+"."+ext;
+   const {error:uploadError}=await db.storage.from("personal-record-covers").upload(path,selectedAvatarFile,{contentType:selectedAvatarFile.type,cacheControl:"3600",upsert:false});
+   if(uploadError)throw uploadError;
+   const publicData=db.storage.from("personal-record-covers").getPublicUrl(path);
+   avatarUrl=publicData.data.publicUrl;
+  }
+  const payload={id:session.user.id,username:el("profileUsername").value.trim(),avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:el("profileCity").value.trim()||null,favorite_genres:splitList(el("profileGenres").value),favorite_artists:splitList(el("profileArtists").value)};
   const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
   if(error)throw error;
   el("profileStatus").textContent="プロフィールを保存しました。";
+  selectedAvatarFile=null;
   el("profileSaveMessage").textContent="保存しました。";
   trackEvent("collector_profile_saved");
  }catch(error){
