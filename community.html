@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JD0PPYYTG5"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JD0PPYYTG5', {send_page_view:true, site_section:'vinyl_dig_community'});
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171815">
+<title>VINYL DIG COMMUNITY | VINYL DIG</title>
+<style>
+:root{--bg:#171815;--panel:#20211d;--panel2:#292a25;--ink:#f0e8d8;--muted:#a99f8b;--gold:#b79a68;--line:#444238;--green:#829078}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"Noto Sans JP",sans-serif;letter-spacing:.015em}
+button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;margin:auto;padding:28px 22px 70px}
+.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}.top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.home-link{display:inline-block;border:1px solid var(--gold);color:var(--ink);text-decoration:none;padding:9px 12px;font-size:10px;letter-spacing:.12em;white-space:nowrap;transition:background .2s,color .2s}.home-link:hover,.home-link:focus{background:var(--gold);color:#171815}.brand{font-size:12px;letter-spacing:.22em;color:var(--muted)}.brand strong{display:block;font-size:24px;letter-spacing:.12em;color:var(--ink);font-weight:600}.level{border:1px solid var(--gold);color:var(--gold);padding:8px 12px;font-size:11px;letter-spacing:.16em}
+.hero{padding:42px 0 26px}.eyebrow{font-size:10px;letter-spacing:.24em;color:var(--gold)}h1{font-family:Georgia,serif;font-size:clamp(32px,6vw,58px);font-weight:400;letter-spacing:.025em;margin:10px 0 8px}.sub{color:var(--muted);font-size:11px;letter-spacing:.18em}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:26px 0 24px}.stat{background:var(--panel);padding:17px 18px;border:1px solid #30312b}.stat b{display:block;font:32px Georgia,serif;color:var(--ink)}.stat span{font-size:10px;color:var(--muted);letter-spacing:.16em}
+.progress-head{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.13em;color:var(--muted);margin-bottom:9px}.track{height:4px;background:#393a33}.fill{height:4px;width:12%;background:var(--gold)}
+.toolbar{margin-top:38px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.section-title{font:24px Georgia,serif;letter-spacing:.04em}.controls{display:flex;gap:8px;flex-wrap:wrap}.search,.sort{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:10px 12px;font-size:12px;outline:none}.filters{display:flex;gap:7px;overflow:auto;padding:18px 0 20px;scrollbar-width:none}.filter{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 13px;font-size:10px;letter-spacing:.13em}.filter.active{background:var(--gold);border-color:var(--gold);color:#171815}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px}.record{min-width:0;cursor:pointer}.cover{position:relative;aspect-ratio:1/1;overflow:hidden;background:#333;box-shadow:0 9px 24px #0005;transition:transform .2s}.record:hover .cover{transform:translateY(-3px)}.cover img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85)}.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fff1,transparent 42%,#0003)}.cover-art{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;position:relative;overflow:hidden}.cover-art:before{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid #ffffff65;border-radius:50%;box-shadow:0 0 0 12px #ffffff0c,0 0 0 30px #ffffff0c,0 0 0 50px #ffffff0c}.cover-art .arttext{position:relative;z-index:1;color:#fff;text-shadow:0 2px 12px #0008}.cover-art small{display:block;font-size:8px;letter-spacing:.24em;margin-bottom:10px}.cover-art strong{display:block;font:clamp(15px,2vw,24px) Georgia,serif;line-height:1.05}.cover-art em{display:block;font-style:normal;font-size:8px;letter-spacing:.2em;margin-top:10px}.tag{position:absolute;z-index:2;left:9px;top:9px;background:#171815d9;color:var(--gold);padding:6px 7px;font-size:8px;letter-spacing:.12em}.lock{position:absolute;inset:0;z-index:3;background:#111b;display:flex;align-items:center;justify-content:center;color:#eee;letter-spacing:.2em;font-size:10px}.record h3{font-size:13px;line-height:1.35;margin:11px 0 4px;font-weight:600}.artist{font-size:11px;color:var(--muted)}.meta{display:flex;justify-content:space-between;align-items:center;margin-top:9px}.genre{font-size:9px;letter-spacing:.13em;color:var(--muted)}.rarity{font-size:8px;letter-spacing:.1em;border:1px solid var(--line);padding:4px 6px;color:var(--gold)}
+.empty{grid-column:1/-1;border:1px dashed var(--line);padding:40px;text-align:center;color:var(--muted);font-size:13px}
+.note{margin-top:46px;border-top:1px solid var(--line);padding-top:16px;color:#827b6d;font-size:10px;line-height:1.7}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.dialog{width:min(720px,100%);background:#20211d;border:1px solid var(--line);display:grid;grid-template-columns:minmax(0, .9fr) 1.1fr;gap:24px;padding:22px;position:relative}.dialog .cover{width:100%}.dialog h2{font:30px Georgia,serif;margin:10px 0}.dialog p{color:var(--muted);font-size:12px;line-height:1.8}.close{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--ink);font-size:24px}.detail-label{font-size:9px;letter-spacing:.18em;color:var(--gold)}.link{display:inline-block;color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold);padding:7px 0;margin-top:10px;font-size:11px}
+@media(max-width:760px){.top{align-items:flex-start;gap:12px}.top-actions{flex-direction:column;align-items:flex-end;gap:8px}.home-link{font-size:9px;padding:8px 9px}.level{font-size:9px;padding:7px 9px}.shell{padding:20px 16px 52px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px}.dialog{grid-template-columns:1fr;gap:14px;max-height:90vh;overflow:auto}.dialog .cover{max-width:260px;margin:auto}.hero{padding-top:32px}.toolbar{align-items:flex-start}.controls{width:100%}.search{flex:1;min-width:120px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:13px 11px}.stat b{font-size:27px}}
+
+/* Collector profile cards: keep identity and follow action in separate columns. */
+.collector-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);min-width:0}
+.collector-link{display:flex;align-items:center;gap:12px;min-width:0;color:var(--ink);text-decoration:none}
+.collector-avatar{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:50%;border:1px solid var(--gold)}
+.collector-avatar-placeholder{display:grid;place-items:center;color:var(--gold);font:22px Georgia,serif}
+.collector-info{display:block;min-width:0;overflow-wrap:anywhere}
+.collector-info strong{display:block;line-height:1.35}
+.collector-info small{display:block;margin-top:3px;color:var(--muted);line-height:1.4}
+.collector-card .community-follow{margin:0;justify-self:end;white-space:nowrap}
+@media(max-width:480px){
+ .collector-card{grid-template-columns:minmax(0,1fr);gap:10px}
+ .collector-card .community-follow{justify-self:start;margin-left:70px}
+}
+.page-switch{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}.page-switch a{display:inline-block;border:1px solid var(--line);padding:11px 14px;color:var(--muted);text-decoration:none;font-size:10px;letter-spacing:.12em}.page-switch a:last-child{border-color:var(--gold);color:var(--gold)}@media(max-width:480px){.page-switch a{flex:1;text-align:center;font-size:9px;padding:10px 7px}}
+
+.community-only .hero:not(.community-hero),.community-only .stats,.community-only .progress-head,.community-only .track,.community-only #addConfirm,.community-only .toolbar,.community-only #catalogTab,.community-only #collectionTab,.community-only #filters,.community-only #grid,.community-only footer.note,.community-only .modal{display:none!important}.community-only #communityProfiles{margin-top:10px}.community-only #communityFeed{margin-top:18px}.community-only .community-hero{padding:22px 0 18px}.community-only .community-hero h1{font-size:clamp(36px,7vw,54px)}
+</style>
+</head>
+<body>
+<main class="shell community-only">
+<section class="hero community-hero"><div class="eyebrow">VINYL DIG · THE ART OF DISCOVERY</div><h1>COMMUNITY</h1><div class="sub">CONNECT · SHARE · DISCOVER</div></section>
+<nav class="page-switch" aria-label="VINYL DIG pages"><a href="./index.html">MY RECORD COLLECTION</a><a href="./community.html">VINYL DIG COMMUNITY ↗</a></nav>
+
+
+<section class="hero"><div class="eyebrow">YOUR PERSONAL VINYL ARCHIVE</div><h1>MY RECORD COLLECTION</h1><div class="sub">COLLECT · DISCOVER · PLAY</div>
+
+
+<div class="stats"><div class="stat"><b id="catalogCount">00</b><span>CATALOG RECORDS</span></div><div class="stat"><b id="count">00</b><span>MY RECORDS</span></div><div class="stat"><b id="points">0</b><span>DIG POINTS</span></div><div class="stat"><b id="rare">00</b><span>RARE FINDS</span></div></div>
+<div class="progress-head"><span>COLLECTION PROGRESS</span><span id="progressText">4 / 12 RECORDS</span></div><div class="track"><div class="fill" id="progressFill"></div></div></section>
+<div id="addNotice" role="status" aria-live="polite" style="display:none;margin:14px 0;padding:13px 15px;border:1px solid var(--gold);color:var(--gold);font-size:12px;line-height:1.6"></div>
+<div id="addConfirm" role="region" aria-live="polite" style="display:none;margin:14px 0;padding:18px;border:1px solid var(--gold);background:var(--panel);color:var(--ink);font-size:12px;line-height:1.7"><div class="detail-label">CONFIRM YOUR ADDITION</div><p id="addConfirmText" style="color:var(--ink);margin:8px 0 14px"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="filter active" id="confirmAddButton">MY COLLECTIONに追加する</button><button type="button" class="filter" id="cancelAddButton">キャンセル</button></div></div><div id="authPanel" class="auth-panel" style="margin:26px 0;padding:18px;border:1px solid var(--line);background:var(--panel)"><div class="detail-label">VINYL DIG MEMBER ACCESS</div><p id="authMessage" style="color:var(--muted);font-size:12px;line-height:1.7">公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。</p><div id="authFields" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス"><input class="search" id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード"><button type="button" class="filter active" id="signIn" onclick="window.runAuthAction && window.runAuthAction('signin')">ログイン</button><button type="button" class="filter" id="signUp" onclick="window.runAuthAction && window.runAuthAction('signup')">新規登録</button></div><button class="filter" id="signOut" style="display:none;margin-top:10px">ログアウト</button></div>
+<section id="profilePanel" style="display:none;margin:18px 0 28px;padding:20px;border:1px solid var(--gold);background:var(--panel)">
+  <div class="detail-label">VINYL DIG COLLECTOR PROFILE</div>
+  <h2 style="font:26px Georgia,serif;margin:8px 0 6px">MY PROFILE</h2>
+  <p id="profileStatus" style="color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 12px">コレクター情報を登録できます。</p>
+  <div id="profileSavedActions" style="display:none;gap:8px;flex-wrap:wrap;margin:0 0 16px"><a id="publicProfileView" class="filter" href="#" style="text-decoration:none">VIEW PUBLIC PROFILE ↗</a><button type="button" class="filter" id="editProfile">EDIT PROFILE</button></div>
+  <form id="profileForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">PROFILE VISIBILITY
+      <select class="search" id="profileVisibility" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;background-color:var(--panel);color:var(--ink)"><option value="false">PRIVATE — 自分だけに表示</option><option value="true">PUBLIC — コレクター一覧に公開</option></select>
+      <small style="display:block;margin-top:5px;color:var(--muted)">PRIVATEではログアウト中や他の利用者には表示されません。</small>
+    </label>
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">MY RECORD COLLECTION VISIBILITY
+      <select class="search" id="collectionVisibility" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;background-color:var(--panel);color:var(--ink)"><option value="false">PRIVATE — 自分だけに表示</option><option value="true">PUBLIC — 公開コレクションとして表示</option></select>
+      <small style="display:block;margin-top:5px;color:var(--muted)">PUBLICにすると、公開プロフィールを閲覧できるログインユーザーに、公開カタログからMY COLLECTIONへ追加したレコードだけが表示されます。個人追加レコード・メールアドレスは公開されません。</small>
+    </label>
+    <label style="font-size:10px;color:var(--muted)">USERNAME *
+      <input class="search" id="profileUsername" maxlength="32" minlength="2" required placeholder="Collector name" style="display:block;width:100%;margin-top:6px">
+    </label>
+    <label style="font-size:10px;color:var(--muted)">COUNTRY
+      <select class="search" id="profileCountry" aria-label="Select your country" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;-webkit-appearance:menulist;appearance:menulist;cursor:pointer;background-color:var(--panel);color:var(--ink)"><option value="">▼ 国・地域を選択 / Select country</option></select><span style="display:block;font-size:10px;color:var(--muted);margin-top:4px">タップして国・地域を選択してください</span>
+    </label>
+    <label style="font-size:10px;color:var(--muted)">CITY
+      <select class="search" id="profileCity" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;-webkit-appearance:menulist;appearance:menulist;cursor:pointer;background-color:var(--panel);color:var(--ink)"><option value="">国を先に選択してください</option></select><input class="search" id="profileCityOther" maxlength="80" placeholder="都市名を入力 / Enter city" style="display:none;width:100%;margin-top:8px">
+    </label>
+    <div style="font-size:10px;color:var(--muted)">プロフィール写真
+      <label for="profileAvatarFile" class="filter" style="display:inline-block;margin-top:6px">写真を選択する</label>
+      <input id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:8px;color:var(--muted);font-size:11px">
+      <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><img id="profileAvatarPreview" alt="プロフィール写真プレビュー" style="display:none;width:76px;height:76px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)"><span id="profileAvatarHelp" style="font-size:10px;line-height:1.6;color:var(--muted)">スマホの写真ライブラリから選べます。JPG・PNG・WebP、8MBまで。</span></div>
+    </div>
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">ABOUT ME
+      <textarea class="search" id="profileBio" maxlength="500" rows="3" placeholder="Your story as a record collector..." style="display:block;width:100%;margin-top:6px;resize:vertical"></textarea>
+    </label>
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">FAVORITE GENRES (select multiple)
+      <select class="search" id="profileGenres" multiple size="8" aria-label="Select favorite genres" style="display:none!important;width:100%;margin-top:6px;min-height:190px;padding:8px 12px;background-color:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px"><option value="HIP-HOP">HIP-HOP</option><option value="R&B">R&amp;B</option><option value="SOUL">SOUL</option><option value="FUNK">FUNK</option><option value="JAZZ">JAZZ</option><option value="DISCO">DISCO</option><option value="CITY POP">CITY POP</option><option value="NEO SOUL">NEO SOUL</option><option value="ROCK">ROCK</option><option value="HOUSE">HOUSE</option><option value="DEEP HOUSE">DEEP HOUSE</option><option value="TECH HOUSE">TECH HOUSE</option><option value="GARAGE">GARAGE</option><option value="UK GARAGE">UK GARAGE</option><option value="TECHNO">TECHNO</option><option value="DETROIT TECHNO">DETROIT TECHNO</option><option value="TRANCE">TRANCE</option><option value="ELECTRO">ELECTRO</option><option value="AMBIENT">AMBIENT</option><option value="BREAKBEAT">BREAKBEAT</option><option value="DRUM & BASS">DRUM &amp; BASS</option><option value="JUNGLE">JUNGLE</option><option value="REGGAE">REGGAE</option><option value="DUB">DUB</option><option value="DANCEHALL">DANCEHALL</option><option value="SKA">SKA</option><option value="AFROBEAT">AFROBEAT</option><option value="AFRO HOUSE">AFRO HOUSE</option><option value="LATIN">LATIN</option><option value="SALSA">SALSA</option><option value="BOSSA NOVA">BOSSA NOVA</option><option value="BLUES">BLUES</option><option value="GOSPEL">GOSPEL</option><option value="CLASSICAL">CLASSICAL</option><option value="AMERICAN FOLK">AMERICAN FOLK</option></select>
+      <details id="profileGenreDropdown" style="margin-top:6px"><summary id="profileGenreSummary" style="list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;min-height:48px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px"><span>0項目</span><span aria-hidden="true" style="color:var(--gold)">⌄</span></summary><div id="profileGenrePanel" style="margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><div id="profileGenreChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="profileGenreApply" class="filter active">選択を確定</button></div></div></details><small style="display:block;margin-top:5px;color:var(--muted)">好きなジャンルを複数選択できます / Select multiple genres</small>
+    </label>
+    <div style="grid-column:1/-1;font-size:10px;color:var(--muted)">FAVORITE ARTISTS (PUBLIC CATALOG)
+      <select id="profileArtists" multiple aria-label="Selected favorite artists" style="display:none"></select><details id="profileArtistDropdown" style="margin-top:6px"><summary id="profileArtistSummary" style="list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;min-height:48px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px"><span>0項目</span><span aria-hidden="true" style="color:var(--gold)">⌄</span></summary><div id="profileArtistPanel" style="margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><input id="profileArtistSearch" type="search" placeholder="アーティストを検索 / Search artists" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px"><div id="profileArtistChoices" style="display:grid;grid-template-columns:1fr;gap:7px;max-height:240px;overflow:auto"></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="profileArtistApply" class="filter active">選択を確定</button></div></div></details>
+      <small style="display:block;margin-top:5px;color:var(--muted)">公開カタログに掲載されたアーティストから複数選択できます。新しい記事・レコードが公開カタログに追加されると、選択肢にも自動反映されます。</small>
+    </div>
+    <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <button class="filter active" id="saveProfile" type="submit">SAVE PROFILE</button>
+      <span id="profileSaveMessage" role="status" aria-live="polite" style="font-size:11px;color:var(--muted)"></span>
+    </div>
+  </form>
+  <p style="font-size:10px;color:#827b6d;line-height:1.6;margin:14px 0 0">プロフィールの公開範囲はPRIVATE / PUBLICから選択できます。メールアドレスと個人用コレクションは公開されません。</p>
+</section>
+<section id="communityProfiles" style="margin:22px 0 30px;padding:18px;border:1px solid var(--line);background:var(--panel)">
+ <div class="detail-label">VINYL DIG COMMUNITY</div>
+ <h2 style="font:24px Georgia,serif;margin:7px 0">COLLECTOR PROFILES</h2>
+ <p id="communityStatus" style="font-size:12px;color:var(--muted);line-height:1.6">世界のレコードコレクターを探す。</p>
+ <section id="followRequests" style="display:none;margin:14px 0;padding:12px;border:1px solid var(--gold)"><div class="detail-label">FOLLOW REQUESTS</div><div id="followRequestList"></div></section>
+ <div id="publicProfileDetail" style="display:none;margin:14px 0;padding:14px;border:1px solid var(--gold)"></div>
+ <div id="publicProfileList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px"></div>
+</section>
+<section id="communityFeed" style="display:none;margin:22px 0 30px;padding:18px;border:1px solid var(--line);background:var(--panel)">
+ <div class="detail-label">VINYL DIG COMMUNITY</div>
+ <h2 style="font:24px Georgia,serif;margin:7px 0">COMMUNITY POSTS</h2>
+ <div id="communityNotifications" style="margin:12px 0 16px;padding:12px;border:1px solid var(--line)">
+  <button type="button" id="notificationToggle" class="filter" style="width:100%;text-align:left">NOTIFICATIONS <span id="notificationUnread" style="color:var(--gold)">0</span></button>
+  <div id="notificationList" style="display:none;margin-top:10px"></div>
+ </div>
+ 
+ <div id="directMessages" style="margin:12px 0 16px;padding:12px;border:1px solid var(--line)">
+  <button type="button" id="dmToggle" class="filter" style="width:100%;text-align:left">DIRECT MESSAGES <span id="dmUnread" style="color:var(--gold)">0</span></button>
+  <div id="dmPanel" style="display:none;margin-top:10px"><p id="dmLiveNotice" aria-live="polite" style="display:none;color:var(--gold);font-size:11px;margin:0 0 8px">NEW MESSAGE</p>
+   <div id="dmConversationList" style="display:grid;gap:6px"></div>
+   <div id="dmThread" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong id="dmThreadTitle" style="font-size:13px"></strong><button type="button" class="filter" id="dmBack">BACK</button></div>
+    <div id="dmMessages" style="display:grid;gap:8px;max-height:340px;overflow:auto;margin:12px 0"></div>
+    <form id="dmSendForm" style="display:grid;gap:8px">
+     <textarea id="dmBody" maxlength="2000" required placeholder="メッセージを入力…" style="width:100%;min-height:72px;padding:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:14px/1.6 inherit"></textarea>
+     <button type="submit" class="filter active" id="dmSendButton">SEND MESSAGE</button>
+    </form>
+   </div>
+  </div>
+ </div>
+ <form id="communityPostForm" style="display:grid;gap:10px;margin:14px 0 20px">
+  <textarea id="postBody" maxlength="1200" required placeholder="最近見つけたレコード、DIGの記録、音楽のことをシェア…" style="width:100%;min-height:100px;padding:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:14px/1.6 inherit;resize:vertical"></textarea>
+  <label for="postImageFile" style="display:block;padding:12px;border:1px solid var(--line);color:var(--muted);font-size:12px;cursor:pointer">＋ 写真を選択（JPEG・PNG・WebP／5MBまで）</label>
+  <input id="postImageFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="width:100%;color:var(--muted);font-size:12px">
+  <div id="postImagePreviewWrap" style="display:none"><img id="postImagePreview" alt="投稿画像プレビュー" style="display:block;max-width:100%;max-height:240px;object-fit:contain;border:1px solid var(--line)"><button type="button" id="clearPostImage" class="filter" style="margin-top:6px">画像を外す</button></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+   <select id="postVisibility" class="search" style="flex:1;min-width:170px"><option value="public">PUBLIC — 全体公開</option><option value="followers">FOLLOWERS — 承認済みフォロワー</option><option value="private">PRIVATE — 自分のみ</option></select>
+   <button id="publishPost" class="filter" type="submit">POST</button>
+  </div>
+  <small style="color:var(--muted)">投稿はMY RECORD COLLECTIONとは別管理です。スマホの写真から画像を選択できます。</small>
+ </form>
+ <div id="communityPostStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+ <div id="communityPostList" style="display:grid;gap:12px"></div>
+</section>
+<div class="toolbar"><div class="section-title" id="listTitle">RECORD CATALOG</div><div class="controls"><input class="search" id="search" placeholder="Search records / artists" aria-label="Search records"><select class="sort" id="sort" aria-label="Sort records"><option value="recent">Recently acquired</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option></select></div></div>
+<div class="controls" style="margin-top:18px"><button class="filter active" id="catalogTab">DISCOVER CATALOG</button><button class="filter" id="collectionTab">MY COLLECTION</button></div><nav class="filters" id="filters" aria-label="Genre filters"></nav>
+<section class="grid" id="grid" aria-live="polite"></section>
+<footer class="note">VINYL DIG · MY RECORD COLLECTION<br>公開カタログは誰でも閲覧できます。コレクションはログイン中の本人だけが閲覧できます。アルバム画像の権利は各権利者に帰属します。</footer>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="dialog"><button class="close" id="close" aria-label="Close">×</button><div id="detailCover"></div><div><div class="detail-label" id="detailGenre"></div><h2 id="detailTitle"></h2><div id="detailArtist" class="artist"></div><p id="detailDesc"></p><div class="meta"><span id="detailRarity" class="rarity"></span><span id="detailYear" class="genre"></span></div><a class="link" id="detailLink" href="#" target="_blank" rel="noopener">READ RELATED ARTICLE ↗</a></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const trackEvent=(name,params={})=>{if(typeof window.gtag==="function")window.gtag("event",name,Object.assign({site_section:"my_record_collection"},params));};
+const SUPABASE_URL="https://jogisbfsyjeqxduaebhy.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_pSkU62wy-HysJsXveZL8TQ_zrE7XYHE";
+let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+let supabaseLoadPromise=null;
+async function ensureSupabase(){
+ if(db)return db;
+ if(!supabaseLoadPromise){
+  supabaseLoadPromise=new Promise((resolve,reject)=>{
+   const existing=document.querySelector('script[data-supabase-fallback]');
+   const script=existing||document.createElement('script');
+   script.src='https://unpkg.com/@supabase/supabase-js@2';
+   script.async=true;script.dataset.supabaseFallback='true';
+   script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('Supabaseライブラリを読み込めませんでした。'));
+   script.onerror=()=>reject(new Error('Supabaseライブラリの読み込みに失敗しました。通信環境またはコンテンツブロッカーを確認してください。'));
+   if(!existing)document.head.appendChild(script);
+  }).then(()=>{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);return db;}).catch(error=>{supabaseLoadPromise=null;throw error;});
+ }
+ return supabaseLoadPromise;
+}
+const records=[
+{id:"hiphop-001",articleSlug:"hiphop-001",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/a-tribe-called-quest-the-low-end-theory-vinyl-dig/",art:"https://coverartarchive.org/release/4c6ba9ff-95ee-4a28-abc3-6755d6d1972d/front-500",title:"The Low End Theory",artist:"A Tribe Called Quest",genre:"HIP-HOP",rarity:"COMMON",year:"1991",order:4,color:"#8b3f35",desc:"ジャズの質感とヒップホップのビートが交差する、90年代を代表するクラシック。"},
+{id:"soul-001",articleSlug:"soul-001",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/marvin-gaye-whats-going-on-vinyl-dig/",art:"https://coverartarchive.org/release/925dd0de-91aa-3af1-b03f-f94a9bd8940f/front-500",title:"What's Going On",artist:"Marvin Gaye",genre:"SOUL",rarity:"LEGENDARY",year:"1971",order:2,color:"#8b7650",desc:"ソウル・ミュージックの歴史に残るコンセプチュアルな名盤。"},
+{id:"hiphop-002",articleSlug:"hiphop-002",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/eric-b-rakim-paid-in-full-vinyl-dig/",art:"https://coverartarchive.org/release/4b2d3966-cdcf-4840-a670-ca83d30322f7/front-500",title:"Paid in Full",artist:"Eric B. & Rakim",genre:"HIP-HOP",rarity:"RARE",year:"1987",order:5,color:"#9b744a",desc:"Rakimの緻密なライミングとEric B.のプロダクションが、ヒップホップの表現を更新した1987年の名盤。"},
+{id:"funk-001",articleSlug:"funk-001",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/funkadelic-maggot-brain-vinyl-dig/",art:"https://coverartarchive.org/release/127116d4-5724-444b-b385-049fb1bdaebc/front-500",title:"Maggot Brain",artist:"Funkadelic",genre:"FUNK",rarity:"EPIC",year:"1971",order:6,color:"#665078",desc:"Eddie Hazelのギターが深い情感を描き出す、Funkadelicを代表するサイケデリック・ファンクの名演。"},
+{id:"disco-001",articleSlug:"disco-001",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/chic-cest-chic-vinyl-dig/",art:"https://fastly-s3.allmusic.com/release/mr0001148189/front/1080/UNeqjl4LsNbWFon1zGPxMA4Q1ghY8VaPylnm7PwcKNY%3D.jpg",title:"C'est Chic",artist:"Chic",genre:"DISCO",rarity:"COMMON",year:"1976",order:7,color:"#8b5368",desc:"Bernard EdwardsとNile Rodgersのグルーヴが光る、ディスコの洗練を刻んだChicの代表作。"},
+{id:"jazz-002",articleSlug:"jazz-002",articleUrl:"https://vinyldigstore.wordpress.com/2026/12/05/lee-morgan-the-sidewinder-vinyl-dig/",art:"https://coverartarchive.org/release/e0032a9f-06ba-43cc-ac37-56a0fe87cdff/front-500",title:"The Sidewinder",artist:"Lee Morgan",genre:"JAZZ",rarity:"EPIC",year:"1964",order:8,color:"#59714e",desc:"ブルーノートを代表するLee Morganの演奏と、ダンスフロアにも響くリズムが魅力のジャズ・クラシック。"}
+,
+{id:"rnb-001",articleSlug:"rnb-001",articleUrl:"https://vinyldigstore.com/2026/11/29/the-essence-of-90s-rnb-five-essential-albums/",art:"https://vinyldigstore.wordpress.com/wp-content/uploads/2026/11/dangelo-brown-sugar-album-cover.jpg.webp",title:"Brown Sugar",artist:"D’Angelo",genre:"R&B / SOUL",rarity:"COMMON",year:"1995",order:9,color:"#9c745d",desc:"生演奏の温度とHip-Hopの感覚が交差する、D’Angeloのデビュー作。"},
+{id:"rnb-002",articleSlug:"rnb-002",articleUrl:"https://vinyldigstore.com/2026/11/29/the-essence-of-90s-rnb-five-essential-albums/",art:"https://vinyldigstore.wordpress.com/wp-content/uploads/2026/11/mary-j-blige-whats-the-411-album-cover.jpg",title:"What’s the 411?",artist:"Mary J. Blige",genre:"R&B / HIP-HOP",rarity:"COMMON",year:"1992",order:10,color:"#65584f",desc:"Hip-HopのビートにSoulの感情を乗せた、初期Hip-Hop Soulの重要作。"},
+{id:"rnb-003",articleSlug:"rnb-003",articleUrl:"https://vinyldigstore.com/2026/11/29/the-essence-of-90s-rnb-five-essential-albums/",art:"https://vinyldigstore.wordpress.com/wp-content/uploads/2026/11/aaliyah-one-in-a-million-album-cover.jpg",title:"One in a Million",artist:"Aaliyah",genre:"R&B",rarity:"COMMON",year:"1996",order:11,color:"#a58b65",desc:"余白、低音、細やかなリズムでR&Bのサウンドを押し広げた一枚。"},
+{id:"rnb-004",articleSlug:"rnb-004",articleUrl:"https://vinyldigstore.com/2026/11/29/the-essence-of-90s-rnb-five-essential-albums/",art:"https://vinyldigstore.wordpress.com/wp-content/uploads/2026/11/maxwell-urban-hang-suite-album-cover.jpg",title:"Maxwell’s Urban Hang Suite",artist:"Maxwell",genre:"R&B / NEO SOUL",rarity:"COMMON",year:"1996",order:12,color:"#8b7665",desc:"クラシックSoulの気品を90年代の都会的な感覚で描いた作品。"},
+{id:"rnb-005",articleSlug:"rnb-005",articleUrl:"https://vinyldigstore.com/2026/11/29/the-essence-of-90s-rnb-five-essential-albums/",art:"https://vinyldigstore.wordpress.com/wp-content/uploads/2026/11/erykah-badu-baduizm-album-cover.jpg.png",title:"Baduizm",artist:"Erykah Badu",genre:"R&B / NEO SOUL",rarity:"COMMON",year:"1997",order:13,color:"#887b58",desc:"Jazz、Soul、Hip-Hopの感覚がひとつの声とグルーヴに溶け合う、Neo Soulの代表作。"}
+,
+{id:"rnb-006",articleSlug:"rnb-006",articleUrl:"https://vinyldigstore.com/?p=1442",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/4B7E7FA1-4C50-4D64-B83D-0AF78E4A5548.jpeg",title:"The Velvet Rope",artist:"Janet Jackson",genre:"R&B",rarity:"EPIC",year:"1997",order:14,color:"#744d62",desc:"内面の揺らぎや人との距離を描き、90年代R&Bの表現を深めたJanet Jacksonの作品。"},
+{id:"neo-soul-001",articleSlug:"neo-soul-001",articleUrl:"https://vinyldigstore.com/?p=1443",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/9CB5BFF9-BCB9-4AD9-91CD-181A557694EF.jpeg",title:"Who Is Jill Scott? Words and Sounds, Vol. 1",artist:"Jill Scott",genre:"NEO SOUL",rarity:"RARE",year:"2000",order:15,color:"#806c50",desc:"詩的な言葉と豊かな歌声、生演奏の温度が溶け合うネオソウルの重要作。"},
+{id:"citypop-001",articleSlug:"citypop-001",articleUrl:"https://vinyldigstore.com/?p=1444",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/3B885AD0-DAFE-4324-B699-4D11688F13C0.jpeg",title:"TIMELY!!",artist:"ANRI",genre:"CITY POP",rarity:"EPIC",year:"1983",order:16,color:"#547b83",desc:"角松敏生のプロデュースによる、都会的なサウンドと夏の空気を封じ込めたシティポップの名盤。"},
+{id:"rock-001",articleSlug:"rock-001",articleUrl:"https://vinyldigstore.com/?p=1445",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/F4BD077C-6B8C-4571-978E-070114AF9768.jpeg",title:"Remain in Light",artist:"Talking Heads",genre:"ROCK",rarity:"LEGENDARY",year:"1980",order:17,color:"#8a714e",desc:"反復するリズムとアフリカ音楽の影響を取り込み、ロックの構造を拡張した作品。"},
+{id:"jazz-003",articleSlug:"jazz-003",articleUrl:"https://vinyldigstore.com/?p=1446",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/52EAB161-4E3B-4015-A5A9-22E13EDB2649.jpeg",title:"In a Silent Way",artist:"Miles Davis",genre:"JAZZ",rarity:"LEGENDARY",year:"1969",order:18,color:"#526c70",desc:"エレクトリックな響きとテープ編集によって、ジャズの新しい時間感覚を切り開いた作品。"},
+{id:"funk-002",articleSlug:"funk-002",articleUrl:"https://vinyldigstore.com/?p=1447",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/D1AAADF8-E900-45D2-A45D-18FC7A05DE4A.jpeg",title:"FIRE",artist:"Ohio Players",genre:"FUNK",rarity:"RARE",year:"1974",order:19,color:"#985c3f",desc:"鋭いホーンと粘りのあるリズム隊が生み出す、Ohio Playersのファンク・クラシック。"},
+{id:"rnb-007",articleSlug:"weekly-six-vol03-lauryn-hill-miseducation",articleUrl:"https://vinyldigstore.com/?p=1556",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/lauryn-hill-the-miseducation-of-lauryn-hill.jpeg",title:"THE MISEDUCATION OF LAURYN HILL",artist:"Lauryn Hill",genre:"R&B",rarity:"COMMON",year:"1998",order:20,color:"#9b735e",desc:"歌とラップ、率直な言葉がひとつになった1998年のソロ・デビュー作。"},
+{id:"hiphop-008",articleSlug:"weekly-six-vol03-eminem-marshall-mathers-lp",articleUrl:"https://vinyldigstore.com/?p=1557",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/eminem-the-marshall-mathers-lp.jpeg",title:"THE MARSHALL MATHERS LP",artist:"Eminem",genre:"HIP-HOP",rarity:"COMMON",year:"2000",order:21,color:"#77746d",desc:"言葉の表現力とストーリーテリングで時代を揺さぶった2000年作。"},
+{id:"soul-002",articleSlug:"weekly-six-vol03-al-green-call-me",articleUrl:"https://vinyldigstore.com/?p=1558",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/al-green-call-me.jpeg",title:"CALL ME",artist:"Al Green",genre:"SOUL",rarity:"COMMON",year:"1973",order:22,color:"#9b7657",desc:"Al Greenの歌声とHi Recordsの温かなアンサンブルが響く1973年作。"},
+{id:"funk-003",articleSlug:"weekly-six-vol03-parliament-mothership-connection",articleUrl:"https://vinyldigstore.com/?p=1559",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/parliament-mothership-connection.jpeg",title:"MOTHERSHIP CONNECTION",artist:"Parliament",genre:"FUNK",rarity:"COMMON",year:"1975",order:23,color:"#645b7b",desc:"George Clintonが築いたP-Funkの宇宙観を象徴する1975年の名盤。"},
+{id:"disco-002",articleSlug:"weekly-six-vol03-sister-sledge-we-are-family",articleUrl:"https://vinyldigstore.com/?p=1560",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/sister-sledge-we-are-family.jpeg",title:"WE ARE FAMILY",artist:"Sister Sledge",genre:"DISCO",rarity:"COMMON",year:"1979",order:24,color:"#9a6d72",desc:"Nile RodgersとBernard Edwardsのプロダクションが光るディスコ・クラシック。"},
+{id:"rock-002",articleSlug:"weekly-six-vol03-fleetwood-mac-rumours",articleUrl:"https://vinyldigstore.com/?p=1561",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/fleetwood-mac-rumours.jpeg",title:"RUMOURS",artist:"Fleetwood Mac",genre:"ROCK",rarity:"COMMON",year:"1977",order:25,color:"#7a806d",desc:"複数のソングライターの個性とバンドの演奏が結実した1977年作。"},
+{id:"weekly-six-vol04-rundmc-christmas-in-hollis",articleSlug:"weekly-six-vol04-rundmc-christmas-in-hollis",articleUrl:"https://vinyldigstore.com/?p=1821",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/6A2C4C06-BC14-44FF-BA6A-955671B7BA46.jpeg",title:"CHRISTMAS IN HOLLIS",artist:"RUN-D.M.C.",genre:"HIP-HOP",rarity:"COMMON",year:"1987",order:26,color:"#8b3f35",desc:"Hollis, Queensの空気とファンクの感触を刻んだ、RUN-D.M.C.のクリスマス・アンセム。"},
+{id:"weekly-six-vol04-tlc-sleigh-ride",articleSlug:"weekly-six-vol04-tlc-sleigh-ride",articleUrl:"https://vinyldigstore.com/?p=1822",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/700F597A-15DD-4C54-9878-DB005EFF980C.jpeg",title:"SLEIGH RIDE",artist:"TLC",genre:"R&B",rarity:"COMMON",year:"1992",order:27,color:"#7d6a83",desc:"TLCならではのハーモニーと90年代R&Bの軽やかさで描くホリデー・ソング。"},
+{id:"weekly-six-vol04-jackson-5-christmas-album",articleSlug:"weekly-six-vol04-jackson-5-christmas-album",articleUrl:"https://vinyldigstore.com/?p=1823",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/2349D3F5-AC3A-4A2E-8C04-5E8071E86037.jpeg",title:"CHRISTMAS ALBUM",artist:"The Jackson 5",genre:"SOUL",rarity:"COMMON",year:"1970",order:28,color:"#9b7657",desc:"Motownの華やかなアレンジと若々しい歌声が響く、Jackson 5のクリスマス作品。"},
+{id:"weekly-six-vol04-james-brown-funky-christmas",articleSlug:"weekly-six-vol04-james-brown-funky-christmas",articleUrl:"https://vinyldigstore.com/?p=1824",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/458B558E-CAF9-4EBC-A266-CB63FF6ACF63.jpeg",title:"A FUNKY CHRISTMAS",artist:"James Brown",genre:"FUNK",rarity:"COMMON",year:"1995",order:29,color:"#985c3f",desc:"James Brownの強靭なリズムとファンクの熱量が詰まったクリスマス・アルバム。"},
+{id:"weekly-six-vol04-salsoul-orchestra-christmas-jollies",articleSlug:"weekly-six-vol04-salsoul-orchestra-christmas-jollies",articleUrl:"https://vinyldigstore.com/?p=1825",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/2EB41935-3531-4F3A-A162-762C354346FC.jpeg",title:"CHRISTMAS JOLLIES",artist:"The Salsoul Orchestra",genre:"DISCO",rarity:"COMMON",year:"1978",order:30,color:"#9a6d72",desc:"フィラデルフィア・ディスコの豊かなストリングスとホリデーの高揚感を結ぶ一枚。"},
+{id:"weekly-six-vol04-vince-guaraldi-charlie-brown-christmas",articleSlug:"weekly-six-vol04-vince-guaraldi-charlie-brown-christmas",articleUrl:"https://vinyldigstore.com/?p=1826",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/6FCEFE91-CBA3-469E-A69A-C4DC6CEE04E6.jpeg",title:"A CHARLIE BROWN CHRISTMAS",artist:"Vince Guaraldi Trio",genre:"JAZZ",rarity:"COMMON",year:"1965",order:31,color:"#59714e",desc:"ピアノ・トリオの親密な演奏で冬の情景を描く、Vince Guaraldiのジャズ名盤。"}
+,
+{id:"weekly-six-05-black-star",articleSlug:"black-star-mos-def-talib-kweli-vinyl-dig",articleUrl:"https://vinyldigstore.com/?p=1861",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/black-star-mos-def-talib-kweli.jpg",title:"Black Star",artist:"Mos Def & Talib Kweli",genre:"HIP-HOP",rarity:"RARE",year:"1998",order:32,color:"#8b3f35",desc:"Mos DefとTalib Kweliが言葉とビートを交差させた、NYアンダーグラウンドを象徴する一枚。"},
+{id:"weekly-six-05-sade",articleSlug:"sade-love-deluxe-vinyl-dig",articleUrl:"https://vinyldigstore.com/?p=1862",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/sade-love-deluxe.jpg",title:"Love Deluxe",artist:"Sade",genre:"R&B",rarity:"RARE",year:"1992",order:33,color:"#8b7650",desc:"静けさと深いグルーヴが共存する、Sadeの洗練されたサウンドを刻んだ作品。"},
+{id:"weekly-six-05-still-bill",articleSlug:"bill-withers-still-bill-vinyl-dig",articleUrl:"https://vinyldigstore.com/?p=1863",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/bill-withers-still-bill.jpg",title:"Still Bill",artist:"Bill Withers",genre:"SOUL",rarity:"COMMON",year:"1972",order:34,color:"#9b744a",desc:"飾らない歌声と自然体のグルーヴが響く、Bill Withersの代表的なソウル・アルバム。"},
+{id:"weekly-six-05-rejuvenation",articleSlug:"the-meters-rejuvenation-vinyl-dig",articleUrl:"https://vinyldigstore.com/?p=1864",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/the-meters-rejuvenation.jpg",title:"Rejuvenation",artist:"The Meters",genre:"FUNK",rarity:"RARE",year:"1974",order:35,color:"#665078",desc:"ニューオーリンズならではの粘りあるリズムと一体感を味わえるファンクの名盤。"},
+{id:"weekly-six-05-idle-moments",articleSlug:"grant-green-idle-moments-vinyl-dig",articleUrl:"https://vinyldigstore.com/?p=1865",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/grant-green-idle-moments.jpg",title:"Idle Moments",artist:"Grant Green",genre:"JAZZ",rarity:"EPIC",year:"1963",order:36,color:"#59714e",desc:"余白を生かした演奏と深い音色が魅力の、Grant Greenによるジャズ・クラシック。"},
+{id:"weekly-six-05-step-ii",articleSlug:"sylvester-step-ii-vinyl-dig",articleUrl:"https://vinyldigstore.com/?p=1866",art:"https://vinyldigstore.com/wp-content/uploads/2026/12/sylvester-step-ii.jpg",title:"Step II",artist:"Sylvester",genre:"DISCO",rarity:"EPIC",year:"1978",order:37,color:"#8b5368",desc:"圧倒的なヴォーカルと高揚感あふれるサウンドでディスコの歓喜を描いた作品。"}
+,{"id":"weekly-six-06-tina-colorado","articleSlug":"weekly-six-vol06-tina-colorado","articleUrl":"https://vinyldigstore.com/2026/12/25/weekly-six-vol06-tina-colorado/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/tina-colorado-1999-cover.jpg","title":"Colorado","artist":"Tina","genre":"R&B","rarity":"RARE","year":"1999","order":38,"color":"#8b7650","desc":"Tinaのしなやかな歌声と洗練されたトラックが響く、1999年のデビューアルバム。"},
+{"id":"weekly-six-06-sugar-soul","articleSlug":"weekly-six-vol06-sugar-soul-on","articleUrl":"https://vinyldigstore.com/2026/12/25/weekly-six-vol06-sugar-soul-on/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/sugar-soul-on.jpg","title":"on","artist":"Sugar Soul","genre":"R&B","rarity":"RARE","year":"1999","order":39,"color":"#8b5368","desc":"日本語R&Bとクラブカルチャーが結びついた、Sugar Soulの1999年作。"},
+{"id":"weekly-six-06-hikaru-utada","articleSlug":"weekly-six-vol06-hikaru-utada-first-love","articleUrl":"https://vinyldigstore.com/2026/12/25/weekly-six-vol06-hikaru-utada-first-love/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/hikaru-utada-first-love-1.jpg","title":"First Love","artist":"Hikaru Utada","genre":"R&B","rarity":"COMMON","year":"1999","order":40,"color":"#59714e","desc":"日本語ポップスの中心にR&Bの語法を届けた、Hikaru Utadaのデビューアルバム。"},
+{"id":"weekly-six-06-double","articleSlug":"weekly-six-vol06-double-crystal","articleUrl":"https://vinyldigstore.com/2026/12/25/weekly-six-vol06-double-crystal/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/double-crystal-1.jpg","title":"Crystal","artist":"DOUBLE","genre":"R&B","rarity":"RARE","year":"1999","order":41,"color":"#665078","desc":"姉妹デュオDOUBLEの出発点となった、日本のR&Bシーンを刻む作品。"},
+{"id":"weekly-six-06-misia","articleSlug":"weekly-six-vol06-misia-mother-father-brother-sister","articleUrl":"https://vinyldigstore.com/2026/12/25/weekly-six-vol06-misia-mother-father-brother-sister/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/misia-mother-father-brother-sister-1.jpg","title":"Mother Father Brother Sister","artist":"MISIA","genre":"R&B","rarity":"RARE","year":"1998","order":42,"color":"#9b744a","desc":"圧倒的な歌唱とR&B／ソウルのグルーヴを響かせたMISIAのデビュー作。"},
+{"id":"weekly-six-06-bird","articleSlug":"weekly-six-vol06-bird-bird","articleUrl":"https://vinyldigstore.com/2026/12/25/weekly-six-vol06-bird-bird/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/bird-bird-1.jpg","title":"bird","artist":"bird","genre":"R&B","rarity":"RARE","year":"1999","order":43,"color":"#526c70","desc":"大沢伸一のプロデュースで都会的な日本語ソウルを描いたbirdのデビュー作。"} ,
+{"id":"weekly-six-07-pharcyde","articleSlug":"weekly-six-vol07-the-pharcyde-bizarre-ride-ii-the-pharcyde","articleUrl":"https://vinyldigstore.com/2026/12/27/the-pharcyde-bizarre-ride-ii-the-pharcyde/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/the-pharcyde-bizarre-ride-ii.jpg","title":"BIZARRE RIDE II THE PHARCYDE","artist":"The Pharcyde","genre":"HIP-HOP","rarity":"RARE","year":"1992","order":44,"color":"#8b5368","desc":"ジャズの感覚とユーモア、4人の個性が交差するThe Pharcydeのデビュー作。"},
+{"id":"weekly-six-07-minnie-riperton","articleSlug":"weekly-six-vol07-minnie-riperton-perfect-angel","articleUrl":"https://vinyldigstore.com/2026/12/27/minnie-riperton-perfect-angel/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/minnie-riperton-perfect-angel.jpg","title":"PERFECT ANGEL","artist":"Minnie Riperton","genre":"SOUL","rarity":"RARE","year":"1974","order":45,"color":"#9b744a","desc":"Minnie Ripertonの歌声とStevie Wonderの音楽的感覚が息づくソウル・アルバム。"},
+{"id":"weekly-six-07-cymande","articleSlug":"weekly-six-vol07-cymande-second-time-round","articleUrl":"https://vinyldigstore.com/2026/12/27/cymande-second-time-round/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/cymande-second-time-round.jpg","title":"SECOND TIME ROUND","artist":"Cymande","genre":"FUNK","rarity":"RARE","year":"1973","order":46,"color":"#8b7650","desc":"カリブのルーツとファンク、ジャズ、レゲエが交差するCymandeのセカンド作。"},
+{"id":"weekly-six-07-bobbi-humphrey","articleSlug":"weekly-six-vol07-bobbi-humphrey-blacks-and-blues","articleUrl":"https://vinyldigstore.com/2026/12/27/bobbi-humphrey-blacks-and-blues/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/bobbi-humphrey-blacks-and-blues.jpg","title":"BLACKS AND BLUES","artist":"Bobbi Humphrey","genre":"JAZZ","rarity":"RARE","year":"1974","order":47,"color":"#59714e","desc":"フルートとMizell Brothersのプロダクションが描くジャズ・ファンクの名作。"},
+{"id":"weekly-six-07-evelyn-champagne-king","articleSlug":"weekly-six-vol07-evelyn-champagne-king-smooth-talk","articleUrl":"https://vinyldigstore.com/2026/12/27/evelyn-champagne-king-smooth-talk/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/evelyn-champagne-king-smooth-talk.jpg","title":"SMOOTH TALK","artist":"Evelyn “Champagne” King","genre":"DISCO","rarity":"RARE","year":"1977","order":48,"color":"#8b5368","desc":"ディスコの高揚感とソウルの歌心が結びついたEvelyn Kingのアルバム。"},
+{"id":"weekly-six-07-yurie-kokubu","articleSlug":"weekly-six-vol07-yurie-kokubu-relief-72-hours","articleUrl":"https://vinyldigstore.com/2026/12/27/yurie-kokubu-relief-72-hours/","art":"https://vinyldigstore.com/wp-content/uploads/2026/12/yurie-kokubu-relief-72-hours.jpg","title":"RELIEF 72 HOURS","artist":"Yurie Kokubu","genre":"CITY POP","rarity":"RARE","year":"1983","order":49,"color":"#526c70","desc":"林哲司プロデュースによる都会的なメロディとファンクの感覚が響く一枚。"}
+
+];
+const GENRE_MASTER=["HIP-HOP","R&B","SOUL","FUNK","JAZZ","DISCO","CITY POP","NEO SOUL","ROCK"];
+const genres=["ALL",...GENRE_MASTER];
+let active="ALL",view="catalog",session=null,ownedIds=new Set(),ownedRecordCount=0,recordIds=new Map(),publishedSlugs=new Set(),selected=null;
+let pendingAddId=null,addConfirmationBusy=false;
+const el=id=>document.getElementById(id);
+function showNotice(message){const n=el("addNotice");n.textContent=message;n.style.display="block";}
+function cover(r){return '<div class="cover">'+(r.art?'<img src="'+r.art+'" alt="'+r.title+' — '+r.artist+' album cover" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.insertAdjacentHTML(\'beforeend\',\'<div class=\\\'cover-art\\\' style=\\\'background:radial-gradient(circle at 50% 42%, '+r.color+', #171815 115%)\\\'><div class=\\\'arttext\\\'><small>VINYL DIG ARCHIVE</small><strong>'+r.title+'</strong><em>'+r.artist+'</em></div></div>\')">':'<div class="cover-art" style="background:radial-gradient(circle at 50% 42%, '+r.color+', #171815 115%)"><div class="arttext"><small>VINYL DIG ARCHIVE</small><strong>'+r.title+'</strong><em>'+r.artist+'</em></div></div>')+'</div>'}
+function renderFilters(){el("filters").innerHTML=genres.map(g=>'<button class="filter '+(active===g?'active':'')+'" data-g="'+g+'">'+g+'</button>').join("");document.querySelectorAll(".filter[data-g]").forEach(x=>x.onclick=()=>{active=x.dataset.g;render()})}
+function render(){renderFilters();const q=el("search").value.toLowerCase();const sort=el("sort").value;let list=records.filter(r=>(view==="catalog"?publishedSlugs.has(r.articleSlug):ownedIds.has(r.id))&&(active==="ALL"||String(r.genre||"").split(" / ").includes(active))&&[r.title,r.artist,r.genre].join(" ").toLowerCase().includes(q));list.sort((a,b)=>sort==="artist"?a.artist.localeCompare(b.artist):sort==="title"?a.title.localeCompare(b.title):b.order-a.order);el("grid").innerHTML=list.length?list.map(r=>'<article class="record" data-id="'+r.id+'">'+cover(r)+'<h3>'+r.title+'</h3><div class="artist">'+r.artist+'</div><div class="meta"><span class="genre">'+r.genre+'</span><span class="rarity">'+r.rarity+'</span></div></article>').join(""):'<div class="empty">'+(view==="collection"?"まだコレクションはありません。VINYL DIGの記事を読んで登録してください。":"公開レコードは準備中です。")+'</div>';el("grid").querySelectorAll(".record").forEach(x=>x.onclick=()=>openDetail(x.dataset.id));const n=ownedRecordCount;el("catalogCount").textContent=String(publishedSlugs.size).padStart(2,"0");el("count").textContent=String(n).padStart(2,"0");el("points").textContent=String(n*100);el("rare").textContent=String(records.filter(r=>ownedIds.has(r.id)&&r.rarity!=="COMMON").length).padStart(2,"0");el("progressText").textContent=n+" / 12 RECORDS";el("progressFill").style.width=Math.min(100,n/12*100)+"%";el("listTitle").textContent=view==="catalog"?"RECORD CATALOG":"MY RECORDS";el("catalogTab").classList.toggle("active",view==="catalog");el("collectionTab").classList.toggle("active",view==="collection")}
+function openDetail(id){selected=records.find(r=>r.id===id);el("detailCover").innerHTML=cover(selected);el("detailGenre").textContent=selected.genre+" · "+selected.id.toUpperCase();el("detailTitle").textContent=selected.title;el("detailArtist").textContent=selected.artist;el("detailDesc").textContent=selected.desc;el("detailRarity").textContent=selected.rarity;el("detailYear").textContent=selected.year;el("detailLink").href=selected.articleUrl;el("detailLink").textContent="専用記事を読む ↗";el("modal").classList.add("open");trackEvent("record_detail_open",{artist:selected.artist,album:selected.title,genre:selected.genre})}
+function populateFavoriteArtists(catalogRows){
+ const select=el("profileArtists");if(!select)return;
+ const selected=new Set(Array.from(select.selectedOptions).map(option=>option.value));
+ const artists=[...new Set((catalogRows||[]).map(row=>(row.artist||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ select.innerHTML="";
+ artists.forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;option.selected=selected.has(name);select.appendChild(option);});
+ renderFavoriteArtistDropdown();
+}
+async function refreshOwned(){ownedIds.clear();ownedRecordCount=0;recordIds.clear();const {data:catalog,error:catError}=await db.from("records").select("id,artist,album,genre,article_slug,article_url,cover_image_url,is_published").eq("is_published",true);if(catError){console.error(catError);showNotice("Supabaseのレコード一覧を読み込めませんでした。公開設定とRLSを確認してください。");return;}populateFavoriteArtists(catalog||[]);publishedSlugs.clear();for(const row of catalog||[]){publishedSlugs.add(row.article_slug);recordIds.set(row.article_slug,row.id);const record=records.find(r=>r.articleSlug===row.article_slug);if(record){record.articleUrl=row.article_url||record.articleUrl;record.art=row.cover_image_url||record.art;record.artist=row.artist||record.artist;record.title=row.album||record.title;record.genre=row.genre||record.genre;}}if(!session){render();return;}const {data,error}=await db.from("user_records").select("record_id, records(article_slug)").eq("user_id",session.user.id);if(error){console.error(error);showNotice("コレクションを読み込めませんでした。設定を確認してください。");return;}ownedRecordCount=(data||[]).length;for(const row of data||[]){const slug=row.records?.article_slug;const record=records.find(r=>r.articleSlug===slug);if(record)ownedIds.add(record.id)}}
+function clearAddParameter(){const params=new URLSearchParams(location.search);params.delete("add");const query=params.toString();history.replaceState({},document.title,location.pathname+(query?"?"+query:"")+location.hash)}
+function hideAddConfirmation(){el("addConfirm").style.display="none";pendingAddId=null;addConfirmationBusy=false}
+async function prepareArticleAdd(){const params=new URLSearchParams(location.search);const id=params.get("add");if(!id){hideAddConfirmation();return;}const record=records.find(r=>r.id===id);if(!record){hideAddConfirmation();showNotice("記事からの登録情報を確認できませんでした。");return;}pendingAddId=id;if(!session){el("addConfirm").style.display="none";showNotice("記事からのレコード追加を受け取りました。ログイン後に、追加するかどうかを選べます。ログインだけでは登録されません。");return;}el("addNotice").style.display="none";el("addConfirmText").textContent=record.artist+" — "+record.title+" をMY COLLECTIONに追加しますか？";el("addConfirm").style.display="block";el("confirmAddButton").disabled=false;el("confirmAddButton").textContent="MY COLLECTIONに追加する"}
+async function confirmArticleAdd(){if(addConfirmationBusy||!pendingAddId)return;addConfirmationBusy=true;const button=el("confirmAddButton");button.disabled=true;button.textContent="追加中…";try{const record=records.find(r=>r.id===pendingAddId);if(!record){showNotice("レコード情報を確認できませんでした。");return;}const {data:auth}=await db.auth.getSession();session=auth.session;if(!session){showNotice("登録するにはログインしてください。");return;}const dbId=recordIds.get(record.articleSlug);if(!dbId){showNotice("公開カタログの準備中です。少し時間をおいて再度お試しください。");return;}const {data,error}=await db.rpc("add_record_to_my_room",{p_record_id:dbId});if(error){console.error(error);showNotice("登録できませんでした: "+error.message);return;}trackEvent("collection_add",{artist:record.artist,album:record.title,genre:record.genre});await refreshOwned();hideAddConfirmation();clearAddParameter();view="collection";render();showNotice(data?"追加しました: "+record.artist+" — "+record.title:"このレコードはすでにMY RECORD COLLECTIONに登録されています。");}catch(error){console.error("[MY DJ ROOM add confirmation]",error);showNotice("登録処理に失敗しました。時間をおいて再度お試しください。");}finally{addConfirmationBusy=false;if(pendingAddId){button.disabled=false;button.textContent="MY COLLECTIONに追加する";}}}
+function cancelArticleAdd(){hideAddConfirmation();clearAddParameter();showNotice("追加をキャンセルしました。MY COLLECTIONは変更していません。")}
+const countryCodes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+const countrySelect=el("profileCountry");
+const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
+countryCodes.map(code=>({code,name:countryNames.of(code)})).filter(item=>item.name&&item.name!==item.code).sort((a,b)=>a.name.localeCompare(b.name)).forEach(item=>{
+ const option=document.createElement("option");option.value=item.name;option.textContent=item.name;countrySelect.appendChild(option);
+});
+const cityOptions={
+ "Japan":["Tokyo","Osaka","Kyoto","Yokohama","Nagoya","Sapporo","Fukuoka","Kobe","Nara","Sendai","Hiroshima","Okinawa"],
+ "France":["Paris","Lyon","Marseille","Toulouse","Nice","Bordeaux","Lille","Strasbourg","Nantes"],
+ "United States":["New York","Los Angeles","Chicago","San Francisco","Seattle","Boston","Miami","Washington, D.C.","Austin","Portland","Philadelphia","San Diego"],
+ "Germany":["Berlin","Hamburg","Munich","Cologne","Frankfurt","Düsseldorf","Stuttgart","Leipzig","Dresden"],
+ "United Kingdom":["London","Manchester","Liverpool","Birmingham","Bristol","Edinburgh","Glasgow","Leeds","Brighton"],
+ "Italy":["Rome","Milan","Florence","Venice","Naples","Turin","Bologna","Palermo"],
+ "Spain":["Madrid","Barcelona","Valencia","Seville","Bilbao","Málaga"],
+ "Netherlands":["Amsterdam","Rotterdam","The Hague","Utrecht","Eindhoven"],
+ "Canada":["Toronto","Vancouver","Montreal","Ottawa","Calgary","Edmonton","Quebec City"],
+ "Australia":["Sydney","Melbourne","Brisbane","Perth","Adelaide","Canberra"],
+ "South Korea":["Seoul","Busan","Incheon","Daegu","Jeju"],
+ "China":["Shanghai","Beijing","Guangzhou","Shenzhen","Chengdu","Hong Kong"],
+ "Taiwan":["Taipei","Kaohsiung","Taichung","Tainan"],
+ "Sweden":["Stockholm","Gothenburg","Malmö"],
+ "Denmark":["Copenhagen","Aarhus","Odense"],
+ "Norway":["Oslo","Bergen","Trondheim"],
+ "Switzerland":["Zurich","Geneva","Basel","Bern","Lausanne"],
+ "Belgium":["Brussels","Antwerp","Ghent","Bruges"],
+ "Portugal":["Lisbon","Porto","Coimbra"],
+ "Ireland":["Dublin","Cork","Galway"],
+ "Brazil":["São Paulo","Rio de Janeiro","Brasília","Salvador","Curitiba"],
+ "Mexico":["Mexico City","Guadalajara","Monterrey","Puebla"],
+ "Argentina":["Buenos Aires","Córdoba","Rosario"],
+ "India":["Mumbai","Delhi","Bengaluru","Kolkata","Chennai","Hyderabad"],
+ "Singapore":["Singapore"],
+ "Thailand":["Bangkok","Chiang Mai","Phuket","Pattaya"],
+ "Indonesia":["Jakarta","Bandung","Surabaya","Bali","Yogyakarta"],
+ "New Zealand":["Auckland","Wellington","Christchurch"],
+ "South Africa":["Johannesburg","Cape Town","Durban","Pretoria"],
+ "Turkey":["Istanbul","Ankara","Izmir","Antalya"],
+ "United Arab Emirates":["Dubai","Abu Dhabi","Sharjah"],
+ "Poland":["Warsaw","Kraków","Gdańsk","Wrocław"],
+ "Austria":["Vienna","Salzburg","Graz"],
+ "Greece":["Athens","Thessaloniki"],
+ "Czechia":["Prague","Brno"],
+ "Malaysia":["Kuala Lumpur","Penang","Johor Bahru"],
+ "Philippines":["Manila","Cebu City","Davao City"],
+ "Vietnam":["Ho Chi Minh City","Hanoi","Da Nang"],
+ "Russia":["Moscow","Saint Petersburg","Kazan"],
+ "Japan":["Tokyo","Osaka","Kyoto","Yokohama","Nagoya","Sapporo","Fukuoka","Kobe","Nara","Sendai","Hiroshima","Okinawa"]
+};
+const citySelect=el("profileCity");
+const cityOther=el("profileCityOther");
+function populateCities(country,selected=""){
+ const normalizedCountry=(country||"").trim();
+ const normalizedCity=(selected||"").trim();
+ const cities=cityOptions[normalizedCountry]||[];
+ citySelect.innerHTML="";
+ const prompt=document.createElement("option");prompt.value="";prompt.textContent=cities.length?"都市を選択してください":"都市候補なし";citySelect.appendChild(prompt);
+ cities.forEach(city=>{const option=document.createElement("option");option.value=city;option.textContent=city;citySelect.appendChild(option);});
+ const other=document.createElement("option");other.value="__other__";other.textContent="その他の都市を入力…";citySelect.appendChild(other);
+ const matchedCity=cities.find(city=>city.toLowerCase()===normalizedCity.toLowerCase());
+ if(matchedCity){citySelect.value=matchedCity;cityOther.value="";cityOther.style.display="none";}
+ else if(normalizedCity){citySelect.value="__other__";cityOther.value=normalizedCity;cityOther.style.display="block";}
+ else{citySelect.value="";cityOther.value="";cityOther.style.display="none";}
+ citySelect.style.display="block";
+}
+countrySelect.addEventListener("change",()=>populateCities(countrySelect.value));
+citySelect.addEventListener("change",()=>{const isOther=citySelect.value==="__other__";cityOther.style.display=isOther?"block":"none";if(!isOther)cityOther.value="";});
+let selectedAvatarFile=null;
+el("profileAvatarFile").addEventListener("change",event=>{
+ const file=event.target.files&&event.target.files[0]||null;
+ selectedAvatarFile=null;
+ if(!file)return;
+ if(["image/jpeg","image/png","image/webp"].indexOf(file.type)<0){event.target.value="";el("profileAvatarHelp").textContent="JPG・PNG・WebP形式の写真を選択してください。";return;}
+ if(file.size>8*1024*1024){event.target.value="";el("profileAvatarHelp").textContent="写真は8MB以下にしてください。";return;}
+ selectedAvatarFile=file;
+ const preview=el("profileAvatarPreview");preview.src=URL.createObjectURL(file);preview.style.display="block";
+ el("profileAvatarHelp").textContent=file.name+" を選択中。保存するとアップロードされます。";
+});
+const selectedFavoriteGenres=new Set();
+const draftFavoriteGenres=new Set();
+function renderGenreCheckboxes(){
+ const select=el("profileGenres"),host=el("profileGenreChoices"),dropdown=el("profileGenreDropdown");
+ if(!select||!host||!dropdown||host.dataset.ready==="1")return;
+ host.dataset.ready="1";host.innerHTML="";
+ Array.from(select.options).forEach(option=>{
+  const label=document.createElement("label");
+  label.style.cssText="display:flex;align-items:center;gap:8px;padding:10px 9px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:12px;min-height:42px;cursor:pointer";
+  const input=document.createElement("input");input.type="checkbox";input.value=option.value;input.checked=false;input.style.cssText="accent-color:var(--gold);width:20px;height:20px;flex:0 0 auto";
+  const text=document.createElement("span");text.textContent=option.textContent;
+  input.addEventListener("change",()=>{if(input.checked)draftFavoriteGenres.add(option.value);else draftFavoriteGenres.delete(option.value);});
+  label.append(input,text);host.appendChild(label);
+ });
+ dropdown.addEventListener("toggle",()=>{
+  if(dropdown.open){draftFavoriteGenres.clear();selectedFavoriteGenres.forEach(v=>draftFavoriteGenres.add(v));syncGenreCheckboxes(draftFavoriteGenres);}
+ });
+ el("profileGenreApply")?.addEventListener("click",()=>{
+  selectedFavoriteGenres.clear();draftFavoriteGenres.forEach(v=>selectedFavoriteGenres.add(v));
+  updateGenreCount();dropdown.open=false;
+ });
+ updateGenreCount();
+}
+function updateGenreCount(){
+ const summary=el("profileGenreSummary");if(!summary)return;
+ const values=Array.from(selectedFavoriteGenres);
+ summary.textContent=values.length?values.length+"項目： "+values.join("、"):"0項目";
+}
+function syncGenreCheckboxes(values){
+ const host=el("profileGenreChoices");
+ const set=values instanceof Set?values:new Set(values||[]);
+ if(!(values instanceof Set)){selectedFavoriteGenres.clear();set.forEach(v=>selectedFavoriteGenres.add(v));updateGenreCount();}
+ if(!host)return;
+ host.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=set.has(input.value);});
+}
+let draftFavoriteArtists=new Set();
+function updateArtistSummary(){
+ const values=Array.from(el("profileArtists").selectedOptions).map(o=>o.value);
+ const summary=el("profileArtistSummary");if(summary)summary.innerHTML="";
+ if(summary){const label=document.createElement("span");label.textContent=values.length?values.length+"項目："+values.join("、"):"0項目";const arrow=document.createElement("span");arrow.textContent="⌄";arrow.style.color="var(--gold)";summary.append(label,arrow);}
+}
+function renderFavoriteArtistDropdown(){
+ const select=el("profileArtists"),host=el("profileArtistChoices"),dropdown=el("profileArtistDropdown");
+ if(!select||!host||!dropdown)return;
+ const current=new Set(Array.from(select.selectedOptions).map(o=>o.value));
+ draftFavoriteArtists=new Set(current);host.innerHTML="";
+ Array.from(select.options).forEach(option=>{
+  const label=document.createElement("label");label.dataset.artist=option.value.toLowerCase();
+  label.style.cssText="display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:12px;cursor:pointer";
+  const input=document.createElement("input");input.type="checkbox";input.value=option.value;input.checked=current.has(option.value);input.style.cssText="accent-color:var(--gold);width:19px;height:19px;flex:0 0 auto";
+  input.addEventListener("change",()=>{if(input.checked)draftFavoriteArtists.add(option.value);else draftFavoriteArtists.delete(option.value);});
+  const name=document.createElement("span");name.textContent=option.textContent;label.append(input,name);host.appendChild(label);
+ });
+ updateArtistSummary();
+}
+async function loadFavoriteArtistOptions(){
+ const select=el("profileArtists");
+ select.innerHTML="";
+ const {data,error}=await db.from("records").select("artist").eq("is_published",true).not("artist","is",null).order("artist");
+ if(error){
+  console.error("[MY PROFILE artists]",error);
+  select.innerHTML='<option value="" disabled>アーティスト一覧を読み込めませんでした</option>';
+  return false;
+ }
+ const names=[...new Set((data||[]).map(row=>(row.artist||"").trim()).filter(Boolean))];
+ names.forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;select.appendChild(option);});
+ if(!names.length)select.innerHTML='<option value="" disabled>公開カタログにアーティストがありません</option>';
+ renderFavoriteArtistDropdown();
+ return true;
+}
+el("profileArtistDropdown")?.addEventListener("toggle",()=>{if(el("profileArtistDropdown").open){draftFavoriteArtists=new Set(Array.from(el("profileArtists").selectedOptions).map(o=>o.value));el("profileArtistChoices").querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=draftFavoriteArtists.has(input.value));}});
+el("profileArtistApply")?.addEventListener("click",()=>{const select=el("profileArtists");Array.from(select.options).forEach(option=>{option.selected=draftFavoriteArtists.has(option.value);});updateArtistSummary();el("profileArtistDropdown").open=false;});
+el("profileArtistSearch")?.addEventListener("input",event=>{const q=event.target.value.trim().toLowerCase();el("profileArtistChoices").querySelectorAll("label").forEach(label=>{label.style.display=label.dataset.artist.includes(q)?"flex":"none";});});
+async function loadCollectorProfile(){
+ const panel=el("profilePanel");panel.style.display=session?"block":"none";
+ if(!session)return;
+ el("profileSaveMessage").textContent="";
+ await loadFavoriteArtistOptions();
+ const {data,error}=await db.from("profiles").select("id,username,is_public,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
+ if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
+ el("profileStatus").textContent=data?(data.is_public?"プロフィールは公開中です。":"プロフィールはPRIVATEです。本人だけが確認できます。"):"はじめまして。初期設定はPRIVATEです。";
+ el("profileVisibility").value=data?.is_public?"true":"false";
+ const {data:collectionSetting,error:collectionSettingError}=await db.from("collection_visibility").select("is_public").eq("user_id",session.user.id).maybeSingle();
+ if(collectionSettingError){console.error("[COLLECTION visibility load]",collectionSettingError);}
+ el("collectionVisibility").value=collectionSetting?.is_public?"true":"false";
+ el("profileForm").style.display=data?"none":"grid";
+ el("profileSavedActions").style.display=data?"flex":"none";
+ el("profileUsername").value=data?.username||"";
+ const publicLink=el("publicProfileView");publicLink.style.display=data?.is_public?"inline-block":"none";if(data?.username)publicLink.href=profileUrl(data.username);
+ el("profileAvatarFile").value="";
+ el("profileAvatarPreview").src=data?.avatar_url||"";
+ el("profileAvatarPreview").style.display=data?.avatar_url?"block":"none";
+ el("profileAvatarHelp").textContent=data?.avatar_url?"登録済みの写真です。新しい写真を選ぶと差し替わります。":"スマホの写真ライブラリから選べます。JPG・PNG・WebP、8MBまで。";
+ el("profileBio").value=data?.bio||"";
+ el("profileCountry").value=data?.country||"";
+ populateCities(data?.country||countrySelect.value,data?.city||"");
+ syncGenreCheckboxes(data?.favorite_genres||[]);
+ const savedArtists=data?.favorite_artists||[];
+ const artistSelect=el("profileArtists");
+ const existingArtistValues=new Set(Array.from(artistSelect.options).map(option=>option.value));
+ savedArtists.forEach(name=>{if(name&&!existingArtistValues.has(name)){const option=document.createElement("option");option.value=name;option.textContent=name+" (saved)";artistSelect.appendChild(option);}});
+ Array.from(artistSelect.options).forEach(option=>{option.selected=savedArtists.includes(option.value);});
+ renderFavoriteArtistDropdown();
+}
+el("editProfile").addEventListener("click",()=>{el("profileForm").style.display="grid";el("profileSavedActions").style.display="none";el("profileSaveMessage").textContent="";});
+el("profileForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!session){el("profileSaveMessage").textContent="ログインしてください。";return;}
+ const button=el("saveProfile");button.disabled=true;button.textContent="SAVING…";el("profileSaveMessage").textContent="";
+ const splitList=value=>value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20);
+ let avatarUrl=null;
+ try{
+  const {data:existingProfile,error:profileReadError}=await db.from("profiles").select("avatar_url").eq("id",session.user.id).maybeSingle();
+  if(profileReadError)throw profileReadError;
+  avatarUrl=existingProfile&&existingProfile.avatar_url||null;
+  if(selectedAvatarFile){
+   const ext=selectedAvatarFile.type==="image/png"?"png":selectedAvatarFile.type==="image/webp"?"webp":"jpg";
+   const path=session.user.id+"/avatar-"+Date.now()+"."+ext;
+   const {error:uploadError}=await db.storage.from("personal-record-covers").upload(path,selectedAvatarFile,{contentType:selectedAvatarFile.type,cacheControl:"3600",upsert:false});
+   if(uploadError)throw uploadError;
+   const publicData=db.storage.from("personal-record-covers").getPublicUrl(path);
+   avatarUrl=publicData.data.publicUrl;
+  }
+  const payload={id:session.user.id,username:el("profileUsername").value.trim(),is_public:el("profileVisibility").value==="true",avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:(citySelect.value==="__other__"?cityOther.value:citySelect.value).trim()||null,favorite_genres:Array.from(selectedFavoriteGenres),favorite_artists:Array.from(el("profileArtists").selectedOptions).map(option=>option.value)};
+  const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
+  if(error)throw error;
+  const {error:visibilityError}=await db.from("collection_visibility").upsert({user_id:session.user.id,is_public:el("collectionVisibility").value==="true",updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(visibilityError)throw visibilityError;
+  el("profileStatus").textContent=payload.is_public?"プロフィールを公開しました。":"プロフィールをPRIVATEで保存しました。";
+ const publicLink=el("publicProfileView");publicLink.style.display=payload.is_public?"inline-block":"none";if(payload.is_public)publicLink.href=profileUrl(payload.username);
+  el("profileForm").style.display="none";el("profileSavedActions").style.display="flex";
+  selectedAvatarFile=null;
+  el("profileSaveMessage").textContent="保存しました。";
+  trackEvent("collector_profile_saved");
+ }catch(error){
+  console.error("[MY PROFILE save]",error);
+  const message=error?.code==="23505"?"このユーザー名は既に使われています。別の名前をお試しください。":error?.message||"保存に失敗しました。";
+  el("profileSaveMessage").textContent=message;
+ }finally{button.disabled=false;button.textContent="SAVE PROFILE";}
+});
+function escapeProfileText(value){return String(value||"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function profileUrl(username){const url=new URL(location.href);url.searchParams.set("collector",username);return url.pathname+url.search+url.hash;}
+function renderPublicProfileCard(profile,followStatus={},viewerId=null){
+ const name=escapeProfileText(profile.username),place=[profile.city,profile.country].filter(Boolean).map(escapeProfileText).join(", ");
+ const avatar=profile.avatar_url?'<img src="'+escapeProfileText(profile.avatar_url)+'" alt="" class="collector-avatar">':'<div class="collector-avatar collector-avatar-placeholder">V</div>';
+ const state=followStatus[profile.id]||"";const label=state==="accepted"?"FOLLOWING":state==="pending"?"REQUESTED":"FOLLOW";
+ const follow=viewerId&&profile.id!==viewerId?'<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(profile.id)+'">'+label+'</button>':"";
+ const message=viewerId&&profile.id!==viewerId&&state==="accepted"?'<button type="button" class="filter dm-start" data-user-id="'+escapeProfileText(profile.id)+'" data-username="'+name+'">MESSAGE</button>':"";
+ return '<div class="collector-card"><a class="collector-link" href="'+escapeProfileText(profileUrl(profile.username))+'">'+avatar+'<span class="collector-info"><strong>'+name+'</strong><small>'+(place||"VINYL DIG COLLECTOR")+'</small></span></a><span style="display:flex;gap:6px;flex-wrap:wrap">'+follow+message+'</span></div>';
+}
+async function loadIncomingFollowRequests(){
+ const panel=el("followRequests"),list=el("followRequestList");
+ if(!session){panel.style.display="none";list.innerHTML="";return;}
+ const {data:requests,error}=await db.from("follows").select("follower_id,created_at").eq("following_id",session.user.id).eq("status","pending").order("created_at",{ascending:false});
+ if(error){console.error("[FOLLOW requests]",error);panel.style.display="none";return;}
+ if(!requests?.length){panel.style.display="none";list.innerHTML="";return;}
+ const ids=requests.map(row=>row.follower_id);
+ const {data:profiles,error:profileError}=await db.from("profiles").select("id,username,city,country").in("id",ids);
+ if(profileError){console.error("[FOLLOW request profiles]",profileError);return;}
+ const byId=new Map((profiles||[]).map(p=>[p.id,p]));
+ list.innerHTML=requests.map(row=>{const p=byId.get(row.follower_id);if(!p)return "";const name=escapeProfileText(p.username);const place=[p.city,p.country].filter(Boolean).map(escapeProfileText).join(", ");return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span style="min-width:0"><strong>'+name+'</strong><small style="display:block;color:var(--muted)">'+place+'</small></span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="filter follow-decision" data-action="approve" data-user-id="'+escapeProfileText(p.id)+'">APPROVE</button><button class="filter follow-decision" data-action="reject" data-user-id="'+escapeProfileText(p.id)+'">DECLINE</button></span></div>';}).join("");
+ panel.style.display="block";
+}
+async function loadPublicCollectorProfiles(){
+ const section=el("communityProfiles"),list=el("publicProfileList"),detail=el("publicProfileDetail"),status=el("communityStatus");
+ if(!session){section.style.display="none";list.innerHTML="";detail.innerHTML="";detail.style.display="none";return;}
+ section.style.display="block";
+ const target=new URLSearchParams(location.search).get("collector");
+ if(target){
+  const {data,error}=await db.from("profiles").select("id,username,is_public,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("username",target).maybeSingle();
+  if(error){status.textContent="プロフィールを読み込めませんでした。";return;}
+  if(!data||!data.is_public){detail.style.display="none";status.textContent="このコレクタープロフィールは公開されていません。";}
+  else {
+  const avatar=data.avatar_url?'<img src="'+escapeProfileText(data.avatar_url)+'" alt="Collector avatar" style="width:104px;height:104px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);margin-bottom:12px">':"";
+  const genres=(data.favorite_genres||[]).map(escapeProfileText).join(" · ");
+  const artists=(data.favorite_artists||[]).map(escapeProfileText).join(" · ");
+  let detailFollow="";
+  if(session&&session.user.id!==data.id){
+   const {data:existingFollow}=await db.from("follows").select("status").eq("follower_id",session.user.id).eq("following_id",data.id).maybeSingle();
+   const label=existingFollow?.status==="accepted"?"FOLLOWING":existingFollow?.status==="pending"?"REQUESTED":"FOLLOW";
+   detailFollow='<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(data.id)+'" style="margin:10px 0">'+label+'</button>';
+  }
+  detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3>'+detailFollow+'<p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
+  let collectionHtml='<section style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="detail-label">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:12px">このコレクターはコレクションを公開していません。</p></section>';
+  const {data:visibility}=await db.from("collection_visibility").select("is_public").eq("user_id",data.id).maybeSingle();
+  if(visibility?.is_public){
+   const {data:publicRecords,error:recordsError}=await db.from("user_records").select("record_id,added_at,records(artist,album,genre,cover_image_url,article_url)").eq("user_id",data.id).order("added_at",{ascending:false});
+   if(recordsError){console.error("[PUBLIC COLLECTION]",recordsError);collectionHtml='<section style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="detail-label">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:12px">コレクションを読み込めませんでした。</p></section>';}
+   else {
+    const genreOrder=["HIP-HOP","R&B","SOUL","FUNK","JAZZ","DISCO","CITY POP","NEO SOUL","ROCK"];
+    const grouped={};
+    (publicRecords||[]).filter(row=>row.records).forEach(row=>{const genre=(row.records.genre||"OTHER").trim()||"OTHER";(grouped[genre]||(grouped[genre]=[])).push(row.records);});
+    const orderedGenres=[...genreOrder.filter(genre=>grouped[genre]),...Object.keys(grouped).filter(genre=>!genreOrder.includes(genre)).sort()];
+    const genreSections=orderedGenres.map(genre=>{
+     const items=grouped[genre].map(r=>{
+      const cover=r.cover_image_url?'<img src="'+escapeProfileText(r.cover_image_url)+'" alt="" loading="lazy" style="width:44px;height:44px;flex:0 0 44px;object-fit:cover;border:1px solid var(--line)">':'<div style="width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);font-size:9px">VINYL</div>';
+      const body='<span style="min-width:0;flex:1"><strong style="display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere">'+escapeProfileText(r.album)+'</strong><small style="display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.35">'+escapeProfileText(r.artist)+'</small></span>';
+      const content='<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)">'+cover+body+'</div>';
+      return r.article_url?'<a href="'+escapeProfileText(r.article_url)+'" target="_blank" rel="noopener" style="display:block;color:var(--ink);text-decoration:none">'+content+'</a>':content;
+     }).join("");
+     return '<section style="margin-top:14px"><div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:3px"><strong style="font-size:12px;letter-spacing:2px;color:var(--gold)">'+escapeProfileText(genre)+'</strong><small style="font-size:10px;color:var(--muted)">'+grouped[genre].length+' RECORDS</small></div>'+items+'</section>';
+    }).join("");
+    collectionHtml='<section style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><div class="detail-label" style="margin-bottom:5px">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:11px;margin:0 0 8px">'+(publicRecords||[]).filter(row=>row.records).length+' RECORDS · '+orderedGenres.length+' GENRES</p>'+(genreSections||'<p style="color:var(--muted);font-size:12px">公開されているレコードはまだありません。</p>')+'</section>';
+   }
+  }
+  detail.querySelector("#publicCollectionSection")?.remove();
+  collectionHtml=collectionHtml.replace("<section ", '<section id="publicCollectionSection" ');
+  detail.insertAdjacentHTML("beforeend",collectionHtml);
+  detail.style.display="block";status.textContent="公開コレクタープロフィール";
+  }
+ }
+ const {data,error}=await db.from("profiles").select("id,username,avatar_url,country,city").eq("is_public",true).order("username").limit(60);
+ if(error){console.error("[COMMUNITY profiles]",error);if(!target)status.textContent="コレクター一覧を読み込めませんでした。";return;}
+ let followStatus={};
+ if(session){const {data:relations}=await db.from("follows").select("following_id,status").eq("follower_id",session.user.id);(relations||[]).forEach(row=>followStatus[row.following_id]=row.status);}
+ list.innerHTML=(data||[]).map(profile=>renderPublicProfileCard(profile,followStatus,session?.user?.id||null)).join("");
+ await loadIncomingFollowRequests();
+ if(!target)status.textContent=(data||[]).length?"公開中のコレクター":"まだ公開プロフィールはありません。プロフィールを登録するとここに表示されます。";
+}
+renderGenreCheckboxes();
+function safePostUrl(value){
+ try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}
+}
+
+let activeDmPartner=null,activeDmPartnerName="";
+
+let dmRealtimeChannel=null;
+async function startDmRealtime(){
+ if(!session||!db)return;
+ if(dmRealtimeChannel){await db.removeChannel(dmRealtimeChannel);dmRealtimeChannel=null;}
+ const userId=session.user.id;
+ dmRealtimeChannel=db.channel("direct-messages-"+userId)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+userId},async payload=>{
+   const message=payload.new;if(!message||message.sender_id===userId)return;
+   const notice=el("dmLiveNotice");if(notice){notice.textContent="NEW MESSAGE RECEIVED";notice.style.display="block";}
+   await loadDirectMessages();
+   if(activeDmPartner===message.sender_id&&el("dmPanel").style.display!=="none"){
+    await openDirectMessage(message.sender_id,activeDmPartnerName);
+   }
+  })
+  .subscribe(status=>{console.info("[DM realtime]",status);});
+}
+async function stopDmRealtime(){
+ if(dmRealtimeChannel&&db){await db.removeChannel(dmRealtimeChannel);dmRealtimeChannel=null;}
+}
+
+async function loadDirectMessages(){
+ if(!session)return;
+ const {data:messages,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+session.user.id+",recipient_id.eq."+session.user.id).order("created_at",{ascending:false}).limit(100);
+ if(error){console.error("[DM inbox]",error);el("dmConversationList").innerHTML='<p style="font-size:12px;color:var(--muted)">メッセージを読み込めませんでした。</p>';return;}
+ const unread=(messages||[]).filter(m=>m.recipient_id===session.user.id&&!m.read_at).length;el("dmUnread").textContent=unread?" "+unread+" NEW":" 0";
+ const latest=new Map();(messages||[]).forEach(m=>{const partner=m.sender_id===session.user.id?m.recipient_id:m.sender_id;if(!latest.has(partner))latest.set(partner,m);});
+ const ids=[...latest.keys()];let profiles=[];
+ if(ids.length){const p=await db.from("profiles").select("id,username").in("id",ids);if(p.error)console.error("[DM profiles]",p.error);profiles=p.data||[];}
+ const names=new Map(profiles.map(p=>[p.id,p.username||"COLLECTOR"]));
+ el("dmConversationList").innerHTML=ids.length?ids.map(id=>{const m=latest.get(id),unreadMessage=m.recipient_id===session.user.id&&!m.read_at;return '<button type="button" class="filter dm-conversation" data-user-id="'+escapeProfileText(id)+'" data-username="'+escapeProfileText(names.get(id)||"COLLECTOR")+'" style="width:100%;text-align:left;padding:10px;border-bottom:1px solid var(--line)"><strong>'+escapeProfileText(names.get(id)||"COLLECTOR")+'</strong><small style="display:block;color:var(--muted);margin-top:3px">'+escapeProfileText(m.body.slice(0,72))+(unreadMessage?' · UNREAD':'')+'</small></button>';}).join(""):'<p style="font-size:12px;color:var(--muted)">まだメッセージはありません。承認済みフォローのコレクターからMESSAGEを開始できます。</p>';
+}
+async function openDirectMessage(partnerId,partnerName){
+ if(!session||!partnerId||partnerId===session.user.id)return;
+ activeDmPartner=partnerId;activeDmPartnerName=partnerName||"COLLECTOR";
+ el("dmThreadTitle").textContent=activeDmPartnerName;el("dmThread").style.display="block";el("dmConversationList").style.display="none";
+ const box=el("dmMessages");box.innerHTML='<p style="font-size:12px;color:var(--muted)">読み込み中…</p>';
+ const filter="and(sender_id.eq."+session.user.id+",recipient_id.eq."+partnerId+"),and(sender_id.eq."+partnerId+",recipient_id.eq."+session.user.id+")";
+ const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(200);
+ if(error){console.error("[DM thread]",error);box.textContent="会話を読み込めませんでした。";return;}
+ const unread=(data||[]).filter(m=>m.recipient_id===session.user.id&&!m.read_at).map(m=>m.id);
+ if(unread.length){const upd=await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(upd.error)console.error("[DM mark read]",upd.error);}
+ box.innerHTML=(data||[]).length?(data||[]).map(m=>'<div style="max-width:88%;justify-self:'+(m.sender_id===session.user.id?'end':'start')+';padding:9px 11px;border:1px solid var(--line);background:'+(m.sender_id===session.user.id?'var(--panel)':'var(--bg)')+'"><div style="font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeProfileText(m.body)+'</div><small style="display:block;color:var(--muted);font-size:9px;margin-top:4px">'+new Date(m.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})+'</small></div>').join(""):'<p style="font-size:12px;color:var(--muted)">このコレクターとの最初のメッセージを送ってみましょう。</p>';
+ box.scrollTop=box.scrollHeight;await loadDirectMessages();
+}
+el("dmToggle").addEventListener("click",async()=>{const panel=el("dmPanel");panel.style.display=panel.style.display==="none"?"block":"none";if(panel.style.display==="block")await loadDirectMessages();});
+el("dmBack").addEventListener("click",()=>{activeDmPartner=null;el("dmThread").style.display="none";el("dmConversationList").style.display="grid";loadDirectMessages();});
+el("publicProfileList").addEventListener("click",event=>{const button=event.target.closest(".dm-start");if(button){el("dmPanel").style.display="block";openDirectMessage(button.dataset.userId,button.dataset.username);}});
+el("dmConversationList").addEventListener("click",event=>{const button=event.target.closest(".dm-conversation");if(button)openDirectMessage(button.dataset.userId,button.dataset.username);});
+el("dmSendForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(!session||!activeDmPartner)return;
+ const body=el("dmBody").value.trim();if(!body)return;
+ const button=el("dmSendButton");button.disabled=true;button.textContent="SENDING…";
+ try{
+  const {error}=await db.from("direct_messages").insert({sender_id:session.user.id,recipient_id:activeDmPartner,body});
+  if(error)throw error;
+  el("dmBody").value="";await openDirectMessage(activeDmPartner,activeDmPartnerName);
+ }catch(error){console.error("[DM send]",error);showNotice(error?.code==="42501"?"メッセージ送信には相手との承認済みフォロー関係が必要です。":"メッセージを送信できませんでした: "+(error.message||"通信エラー"));}
+ finally{button.disabled=false;button.textContent="SEND MESSAGE";}
+});
+
+async function loadCommunityNotifications(){
+ const wrap=el("communityNotifications"),list=el("notificationList"),badge=el("notificationUnread");
+ if(!session){if(wrap)wrap.style.display="none";return;}
+ wrap.style.display="block";
+ const {data:items,error}=await db.from("community_notifications").select("id,actor_id,post_id,comment_id,notification_type,created_at,read_at").order("created_at",{ascending:false}).limit(30);
+ if(error){console.error("[COMMUNITY notifications]",error);list.innerHTML='<p style="font-size:12px;color:var(--muted)">通知を読み込めませんでした。</p>';return;}
+ const unread=(items||[]).filter(x=>!x.read_at).length;badge.textContent=unread?(" "+unread+" NEW"):" 0";
+ const actorIds=[...new Set((items||[]).map(x=>x.actor_id))];let profiles=[];
+ if(actorIds.length){const r=await db.from("profiles").select("id,username").in("id",actorIds);if(r.error)console.error("[COMMUNITY notification profiles]",r.error);profiles=r.data||[];}
+ const names=new Map(profiles.map(p=>[p.id,p.username||"COLLECTOR"]));
+ list.innerHTML=(items||[]).length?(items||[]).map(n=>{
+  const actor=escapeProfileText(names.get(n.actor_id)||"COLLECTOR");
+  const msg=n.notification_type==="like"?"あなたの投稿にLIKEしました。":n.notification_type==="reply"?"あなたのコメントに返信しました。":"あなたの投稿にコメントしました。";
+  const when=new Date(n.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  return '<button type="button" class="notification-item" data-notification-id="'+escapeProfileText(n.id)+'" data-post-id="'+escapeProfileText(n.post_id)+'" data-comment-id="'+escapeProfileText(n.comment_id||"")+'" style="display:block;width:100%;text-align:left;padding:10px 4px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;opacity:'+(n.read_at?"0.65":"1")+'"><strong style="font-size:12px">'+actor+'</strong> <span style="font-size:12px">'+msg+'</span><small style="display:block;color:var(--muted);font-size:10px;margin-top:3px">'+escapeProfileText(when)+(n.read_at?"":" · UNREAD")+'</small></button>';
+ }).join(""):'<p style="font-size:12px;color:var(--muted)">新しい通知はありません。</p>';
+}
+el("notificationToggle").addEventListener("click",()=>{const list=el("notificationList");list.style.display=list.style.display==="none"?"block":"none";});
+el("notificationList").addEventListener("click",async event=>{
+ const item=event.target.closest(".notification-item");if(!item||!session)return;
+ const id=item.dataset.notificationId,postId=item.dataset.postId,commentId=item.dataset.commentId;
+ item.disabled=true;
+ const {error}=await db.from("community_notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",session.user.id);
+ if(error)console.error("[COMMUNITY notification read]",error);
+ await loadCommunityPosts(postId);
+ const post=el("communityPostList").querySelector('article[data-post-id="'+CSS.escape(postId)+'"]');
+ if(post){
+  post.scrollIntoView({behavior:"smooth",block:"center"});
+  post.style.outline="2px solid var(--gold)";
+  setTimeout(()=>post.style.outline="",2600);
+  let destinationReached=true;
+  if(commentId){
+   const target=post.querySelector('[data-comment-root="'+CSS.escape(commentId)+'"],[data-comment-id="'+CSS.escape(commentId)+'"]');
+   if(target){setTimeout(()=>{target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="2px solid var(--gold)";target.style.background="rgba(184,160,112,.16)";setTimeout(()=>{target.style.outline="";target.style.background="";},3000);},450);}
+   else{destinationReached=false;showNotice("投稿は開きましたが、対象コメントが見つからないため通知は残しました。");}
+  }
+  if(destinationReached){
+   const {error:deleteError}=await db.from("community_notifications").delete().eq("id",id).eq("recipient_id",session.user.id);
+   if(deleteError){console.error("[COMMUNITY notification delete]",deleteError);showNotice("移動しましたが通知を削除できませんでした。");}
+   await loadCommunityNotifications();
+  }
+ }else showNotice("この投稿は閲覧権限がないか、削除されています。通知は残しています。");
+});
+async function loadCommunityPosts(focusPostId=null){
+ const panel=el("communityFeed"),list=el("communityPostList"),status=el("communityPostStatus");
+ if(!session){panel.style.display="none";list.innerHTML="";return;}
+ panel.style.display="block";status.textContent="投稿を読み込み中…";
+ const {data:posts,error}=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").order("created_at",{ascending:false}).limit(30);
+ if(error){console.error("[COMMUNITY posts]",error);status.textContent="投稿を読み込めませんでした。";return;}
+ let visiblePosts=posts||[];
+ if(focusPostId&&!visiblePosts.some(p=>p.id===focusPostId)){
+  const focused=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").eq("id",focusPostId).maybeSingle();
+  if(focused.error)console.error("[COMMUNITY focused post]",focused.error);
+  if(focused.data)visiblePosts=[focused.data,...visiblePosts];
+ }
+ const feedPosts=visiblePosts;
+ const ids=[...new Set(feedPosts.map(p=>p.user_id))],postIds=feedPosts.map(p=>p.id);
+ let profiles=[],likes=[],comments=[];
+ if(ids.length){const result=await db.from("profiles").select("id,username,avatar_url").in("id",ids);if(result.error)console.error("[COMMUNITY post profiles]",result.error);profiles=result.data||[];}
+ if(postIds.length){
+  const [likeResult,commentResult]=await Promise.all([
+   db.from("community_post_likes").select("post_id,user_id").in("post_id",postIds),
+   db.from("community_post_comments").select("id,post_id,user_id,body,created_at,parent_comment_id").in("post_id",postIds).order("created_at",{ascending:true})
+  ]);
+  if(likeResult.error)console.error("[COMMUNITY likes]",likeResult.error);else likes=likeResult.data||[];
+  if(commentResult.error)console.error("[COMMUNITY comments]",commentResult.error);else comments=commentResult.data||[];
+ }
+ const commentIds=[...new Set(comments.map(x=>x.user_id))],commentProfiles=new Map(profiles.map(p=>[p.id,p]));
+ const missingIds=commentIds.filter(id=>!commentProfiles.has(id));
+ if(missingIds.length){const r=await db.from("profiles").select("id,username").in("id",missingIds);(r.data||[]).forEach(p=>commentProfiles.set(p.id,p));}
+ const byId=new Map(profiles.map(p=>[p.id,p])),imageUrls=new Map();
+ for(const p of feedPosts){
+  if(!p.image_url)continue;
+  if(/^https:\/\//i.test(p.image_url)){imageUrls.set(p.id,p.image_url);continue;}
+  const {data:signed,error:signedError}=await db.storage.from("community-post-images").createSignedUrl(p.image_url,3600);
+  if(signedError)console.error("[COMMUNITY image URL]",signedError);else if(signed?.signedUrl)imageUrls.set(p.id,signed.signedUrl);
+ }
+ const likeCounts=new Map(),liked=new Set(),commentsByPost=new Map();
+ likes.forEach(x=>{likeCounts.set(x.post_id,(likeCounts.get(x.post_id)||0)+1);if(x.user_id===session.user.id)liked.add(x.post_id);});
+ comments.forEach(x=>{if(!commentsByPost.has(x.post_id))commentsByPost.set(x.post_id,[]);commentsByPost.get(x.post_id).push(x);});
+ status.textContent=feedPosts.length?(feedPosts.length+" POSTS · LATEST FIRST"):"まだ投稿はありません。最初のDIGをシェアしましょう。";
+ list.innerHTML=feedPosts.map(p=>{
+  const profile=byId.get(p.user_id),name=escapeProfileText(profile?.username||"VINYL DIG COLLECTOR"),avatar=safePostUrl(profile?.avatar_url||""),image=imageUrls.get(p.id)||"";
+  const date=new Date(p.created_at).toLocaleString("ja-JP",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  const visibility=p.visibility==="public"?"PUBLIC":p.visibility==="followers"?"FOLLOWERS":"PRIVATE",mine=p.user_id===session.user.id;
+  const postComments=commentsByPost.get(p.id)||[];
+  const commentHtml=postComments.filter(x=>!x.parent_comment_id).map(x=>{
+ const author=commentProfiles.get(x.user_id),authorName=author?.username||"COLLECTOR",replies=postComments.filter(r=>r.parent_comment_id===x.id);
+ const stamp=escapeProfileText(new Date(x.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}));
+ const profileLink='<a href="'+escapeProfileText(profileUrl(authorName))+'" style="color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)"><strong>'+escapeProfileText(authorName)+'</strong></a>';
+ const ownDelete=x.user_id===session.user.id?'<button type="button" class="filter delete-post-comment" data-comment-id="'+escapeProfileText(x.id)+'" style="font-size:9px;padding:4px 7px;margin-top:5px">DELETE</button>':"";
+ const replyButton='<button type="button" class="filter reply-comment" data-comment-id="'+escapeProfileText(x.id)+'" data-author="'+escapeProfileText(authorName)+'" style="font-size:9px;padding:4px 7px;margin:5px 0 0 5px">REPLY</button>';
+ const replyHtml=replies.map(r=>{const replyName=commentProfiles.get(r.user_id)?.username||"COLLECTOR",replyStamp=escapeProfileText(new Date(r.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}));return '<div data-comment-id="'+escapeProfileText(r.id)+'" style="margin:9px 0 0 18px;padding:8px 10px;border-left:2px solid var(--gold);background:rgba(255,255,255,.025);font-size:12px"><a href="'+escapeProfileText(profileUrl(replyName))+'" style="color:var(--ink);text-decoration:none"><strong>'+escapeProfileText(replyName)+'</strong></a><span style="color:var(--muted);font-size:10px"> · '+replyStamp+'</span><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;line-height:1.5">'+escapeProfileText(r.body)+'</p>' +(r.user_id===session.user.id?'<button type="button" class="filter delete-post-comment" data-comment-id="'+escapeProfileText(r.id)+'" style="font-size:9px;padding:4px 7px">DELETE</button>':"")+'</div>';}).join("");
+ return '<div data-comment-root="'+escapeProfileText(x.id)+'" style="padding:9px 0;border-top:1px solid var(--line);font-size:12px">'+profileLink+'<span style="color:var(--muted);font-size:10px"> · '+stamp+'</span><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0;line-height:1.5">'+escapeProfileText(x.body)+'</p>'+ownDelete+replyButton+replyHtml+'</div>';
+}).join("");
+  return '<article data-post-id="'+escapeProfileText(p.id)+'" style="padding:14px;border:1px solid var(--line);background:var(--bg)"><header style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+(avatar?'<img src="'+escapeProfileText(avatar)+'" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:50%">':'<span style="width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold)">V</span>')+'<span style="min-width:0;flex:1"><strong style="font-size:13px">'+name+'</strong><small style="display:block;color:var(--muted);font-size:10px">'+escapeProfileText(date)+' · '+visibility+'</small></span>' +(mine?'<button type="button" class="filter delete-community-post" data-post-id="'+escapeProfileText(p.id)+'" style="font-size:10px">DELETE</button>':"")+'</header><p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px;margin:0 0 10px">'+escapeProfileText(p.body)+'</p>' +(image?'<img src="'+escapeProfileText(image)+'" alt="Post image" loading="lazy" style="display:block;width:100%;max-height:360px;object-fit:contain;background:#111;margin-top:8px">':"")+'<div style="display:flex;gap:8px;align-items:center;margin:12px 0 8px"><button type="button" class="filter community-like" data-post-id="'+escapeProfileText(p.id)+'" style="color:'+(liked.has(p.id)?"var(--gold)":"var(--muted)")+'">'+(liked.has(p.id)?"♥ LIKED":"♡ LIKE")+' · '+(likeCounts.get(p.id)||0)+'</button><span style="font-size:10px;color:var(--muted)">COMMENT · '+postComments.length+'</span></div><div class="post-comments">'+commentHtml+'</div><form class="post-comment-form" data-post-id="'+escapeProfileText(p.id)+'" style="display:flex;gap:7px;margin-top:10px"><input class="search" name="comment" maxlength="500" placeholder="コメントを書く…" required style="min-width:0;flex:1"><button class="filter" type="submit">SEND</button></form></article>';
+ }).join("");
+ await loadCommunityNotifications();
+}
+el("postImageFile").addEventListener("change",()=>{
+ const file=el("postImageFile").files?.[0]||null,wrap=el("postImagePreviewWrap"),preview=el("postImagePreview");
+ if(!file){wrap.style.display="none";preview.removeAttribute("src");return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
+  el("postImageFile").value="";wrap.style.display="none";showNotice("JPEG・PNG・WebP形式で、5MB以内の画像を選んでください。");return;
+ }
+ preview.src=URL.createObjectURL(file);wrap.style.display="block";
+});
+el("clearPostImage").addEventListener("click",()=>{el("postImageFile").value="";el("postImagePreview").removeAttribute("src");el("postImagePreviewWrap").style.display="none";});
+el("communityPostForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(!session){showNotice("投稿するにはログインしてください。");return;}
+ const body=el("postBody").value.trim(),file=el("postImageFile").files?.[0]||null;
+ if(!body){showNotice("投稿内容を入力してください。");return;}
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){showNotice("JPEG・PNG・WebP形式で、5MB以内の画像を選んでください。");return;}
+ const button=el("publishPost");button.disabled=true;button.textContent="UPLOADING…";
+ let imagePath=null;
+ try{
+  if(file){
+   const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+   imagePath=session.user.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await db.storage.from("community-post-images").upload(imagePath,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+   if(uploadError)throw uploadError;
+  }
+  button.textContent="POSTING…";
+  const {error}=await db.from("community_posts").insert({user_id:session.user.id,body,image_url:imagePath,visibility:el("postVisibility").value});
+  if(error){
+   if(imagePath)await db.storage.from("community-post-images").remove([imagePath]);
+   throw error;
+  }
+  el("postBody").value="";el("postImageFile").value="";el("postImagePreview").removeAttribute("src");el("postImagePreviewWrap").style.display="none";el("postVisibility").value="public";
+  await loadCommunityPosts();showNotice("投稿しました。");
+ }catch(error){console.error("[COMMUNITY post create]",error);showNotice("投稿できませんでした。画像形式・サイズとログイン状態を確認してください。");}
+ finally{button.disabled=false;button.textContent="POST";}
+});
+el("communityPostList").addEventListener("submit",async event=>{
+ const form=event.target;
+ if(!form.matches(".post-comment-form,.post-reply-form")||!session)return;
+ event.preventDefault();
+ const postId=form.dataset.postId;
+ const input=form.querySelector('input[name="comment"]');
+ const body=(input?.value||"").trim();
+ const parentCommentId=form.dataset.parentCommentId||null;
+ if(!postId||!input||!body){showNotice("返信内容を確認してください。");return;}
+ const button=form.querySelector('button[type="submit"]');
+ if(button){button.disabled=true;button.textContent="SENDING…";}
+ try{
+  const payload={post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId};
+  const {error}=await db.from("community_post_comments").insert(payload);
+  if(error)throw error;
+  await loadCommunityPosts();
+  showNotice(parentCommentId?"返信しました。":"コメントしました。");
+ }catch(error){
+  console.error("[COMMUNITY comment/reply]",{message:error?.message,code:error?.code,details:error?.details,hint:error?.hint});
+  showNotice("送信できませんでした："+(error?.message||"通信エラー"));
+  if(button){button.disabled=false;button.textContent="SEND";}
+ }
+});
+el("communityPostList").addEventListener("click",async event=>{
+ const replySend=event.target.closest('.post-reply-form button[type="submit"]');
+ if(replySend){
+  event.preventDefault();event.stopPropagation();
+  const form=replySend.closest(".post-reply-form");
+  if(!form||!session)return;
+  const input=form.querySelector('input[name="comment"]'),body=(input?.value||"").trim();
+  const postId=form.dataset.postId,parentCommentId=form.dataset.parentCommentId;
+  if(!body||!postId||!parentCommentId){showNotice("返信内容を確認してください。");return;}
+  replySend.disabled=true;replySend.textContent="SENDING…";
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const {error}=await db.from("community_post_comments").insert({post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId}).abortSignal(controller.signal);
+   if(error)throw error;
+   input.value="";
+   showNotice("返信しました。");
+   await loadCommunityPosts();
+  }catch(error){
+   console.error("[COMMUNITY reply]",{message:error?.message,code:error?.code,details:error?.details,hint:error?.hint});
+   showNotice(error?.name==="AbortError"?"返信がタイムアウトしました。通信状態を確認してください。":"返信できませんでした："+(error?.message||"通信エラー"));
+  }finally{
+   clearTimeout(timer);
+   if(replySend.isConnected){replySend.disabled=false;replySend.textContent="SEND";}
+  }
+  return;
+ }
+ const reply=event.target.closest(".reply-comment");
+ if(reply){const root=reply.closest("[data-comment-root]");if(!root)return;const existing=root.querySelector(".post-reply-form");if(existing){existing.remove();return;}const form=document.createElement("form");form.className="post-reply-form";form.dataset.postId=reply.closest("article").dataset.postId;form.dataset.parentCommentId=reply.dataset.commentId;form.style.cssText="display:flex;gap:7px;margin:9px 0 0 18px";const input=document.createElement("input");input.className="search";input.name="comment";input.maxLength=500;input.required=true;input.value="@"+reply.dataset.author+" ";input.placeholder="返信を書く…";input.style.cssText="min-width:0;flex:1";const send=document.createElement("button");send.className="filter";send.type="submit";send.textContent="SEND";form.append(input,send);root.append(form);input.focus();return;}
+
+ const like=event.target.closest(".community-like");
+ if(like&&session){
+  const postId=like.dataset.postId;like.disabled=true;
+  const existing=like.textContent.includes("LIKED");
+  const result=existing?await db.from("community_post_likes").delete().eq("post_id",postId).eq("user_id",session.user.id):await db.from("community_post_likes").insert({post_id:postId,user_id:session.user.id});
+  if(result.error){console.error("[COMMUNITY like]",result.error);showNotice("LIKEを更新できませんでした。");like.disabled=false;return;}
+  await loadCommunityPosts();return;
+ }
+ const commentDelete=event.target.closest(".delete-post-comment");
+ if(commentDelete&&session){
+  if(!confirm("このコメントを削除しますか？"))return;
+  commentDelete.disabled=true;
+  const {error}=await db.from("community_post_comments").delete().eq("id",commentDelete.dataset.commentId).eq("user_id",session.user.id);
+  if(error){console.error("[COMMUNITY comment delete]",error);showNotice("コメントを削除できませんでした。");commentDelete.disabled=false;return;}
+  await loadCommunityPosts();return;
+ }
+
+ const button=event.target.closest(".delete-community-post");if(!button||!session)return;
+ if(!confirm("この投稿を削除しますか？"))return;
+ button.disabled=true;
+ const {error}=await db.from("community_posts").delete().eq("id",button.dataset.postId).eq("user_id",session.user.id);
+ if(error){console.error("[COMMUNITY post delete]",error);showNotice("投稿を削除できませんでした。");button.disabled=false;return;}
+ await loadCommunityPosts();showNotice("投稿を削除しました。");
+});
+async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();await loadPublicCollectorProfiles();await loadCommunityPosts();await loadDirectMessages();if(session)await startDmRealtime();else await stopDmRealtime();render();await prepareArticleAdd()}
+function authErrorMessage(error,mode){
+ const code=error?.code||error?.name||'';
+ const message=String(error?.message||'');
+ if(code==='invalid_credentials'||/invalid login credentials/i.test(message))return 'メールアドレスまたはパスワードが正しくありません。';
+ if(code==='email_not_confirmed'||/email not confirmed/i.test(message))return 'メールアドレスの確認がまだ完了していません。登録確認メールのリンクを開いてください。';
+ if(code==='user_already_exists'||/already registered|already exists/i.test(message))return 'このメールアドレスは登録済みです。ログインをお試しください。';
+ if(code==='weak_password'||/password should be at least/i.test(message))return 'パスワードは8文字以上で設定してください。';
+ if(code==='over_email_send_rate_limit'||/rate limit|email rate limit/i.test(message))return '確認メールの送信回数が上限に達しました。しばらく待ってから再度お試しください。';
+ if(/failed to fetch|networkerror|load failed/i.test(message))return '通信に失敗しました。通信環境を確認して、もう一度お試しください。';
+ return (mode==='signup'?'新規登録':'ログイン')+'できませんでした: '+message;
+}
+async function runAuthAction(mode){
+ const email=el("authEmail").value.trim(),password=el("authPassword").value;
+ if(!email||!el("authEmail").checkValidity()){showNotice("有効なメールアドレスを入力してください。");el("authEmail").focus();return;}
+ if(mode==='signup'&&password.length<8){showNotice("パスワードは8文字以上で入力してください。");el("authPassword").focus();return;}
+ if(!password){showNotice("パスワードを入力してください。");el("authPassword").focus();return;}
+ const signInButton=el("signIn"),signUpButton=el("signUp");
+ signInButton.disabled=true;signUpButton.disabled=true;
+ const button=mode==='signup'?signUpButton:signInButton;
+ const original=button.textContent;button.textContent=mode==='signup'?'登録中…':'ログイン中…';
+ try{
+  await ensureSupabase();
+  let result;
+  if(mode==='signup'){
+   const emailRedirectTo=new URL(location.pathname,location.origin).href;
+   result=await db.auth.signUp({email,password,options:{emailRedirectTo}});
+  }else{
+   result=await db.auth.signInWithPassword({email,password});
+  }
+  if(result.error){console.error('[MY DJ ROOM auth]',mode,result.error);showNotice(authErrorMessage(result.error,mode));return;}trackEvent("auth_success",{auth_method:mode});
+  if(mode==='signup'){
+   showNotice(result.data?.session?'新規登録が完了しました。MY RECORD COLLECTIONをご利用いただけます。':'確認メールを送信しました。メール内のリンクを開いて登録を完了してください。届かない場合は迷惑メールフォルダも確認してください。');
+   if(result.data?.session)await updateAuthUI();
+  }else{
+   el("authPassword").value='';
+   await updateAuthUI();
+   showNotice('ログインしました。MY RECORD COLLECTIONへようこそ。');
+  }
+ }catch(error){
+  console.error('[MY DJ ROOM auth exception]',mode,error);
+  showNotice(authErrorMessage(error,mode));
+ }finally{
+  signInButton.disabled=false;signUpButton.disabled=false;button.textContent=original;
+ }
+}
+window.runAuthAction=runAuthAction;
+async function submitFollowAction(button){
+ if(!session){showNotice("フォローするにはログインしてください。");return;}
+ const targetId=button.dataset.userId;if(!targetId||targetId===session.user.id)return;
+ button.disabled=true;const state=button.textContent.trim();
+ const result=state==="FOLLOWING"||state==="REQUESTED"?await db.from("follows").delete().eq("follower_id",session.user.id).eq("following_id",targetId):await db.from("follows").insert({follower_id:session.user.id,following_id:targetId,status:"pending"});
+ button.disabled=false;
+ if(result.error){console.error("[COMMUNITY follow]",result.error);showNotice("フォロー申請を更新できませんでした。");return;}
+ await loadPublicCollectorProfiles();showNotice(state==="FOLLOWING"?"フォローを解除しました。":state==="REQUESTED"?"申請を取り消しました。":"フォロー申請を送りました。");
+}
+el("publicProfileList").addEventListener("click",event=>{const button=event.target.closest(".community-follow");if(button)submitFollowAction(button);});
+el("publicProfileDetail").addEventListener("click",event=>{const button=event.target.closest(".community-follow");if(button)submitFollowAction(button);});
+el("followRequestList").addEventListener("click",async event=>{
+ const button=event.target.closest(".follow-decision");if(!button||!session)return;
+ const requester=button.dataset.userId,action=button.dataset.action;if(!requester)return;
+ button.disabled=true;
+ const result=action==="approve"?await db.from("follows").update({status:"accepted"}).eq("follower_id",requester).eq("following_id",session.user.id).eq("status","pending"):await db.from("follows").delete().eq("follower_id",requester).eq("following_id",session.user.id).eq("status","pending");
+ if(result.error){console.error("[FOLLOW decision]",result.error);showNotice("申請を処理できませんでした。");button.disabled=false;return;}
+ await loadPublicCollectorProfiles();showNotice(action==="approve"?"フォローを承認しました。":"フォロー申請を拒否しました。");
+});
+el("signOut").onclick=async()=>{await db.auth.signOut();view="catalog";await updateAuthUI()};
+el("confirmAddButton").onclick=confirmArticleAdd;el("cancelAddButton").onclick=cancelArticleAdd;
+el("catalogTab").onclick=()=>{view="catalog";render();trackEvent("catalog_tab_open")};el("collectionTab").onclick=()=>{if(!session){showNotice("MY COLLECTIONを見るにはログインしてください。");return;}view="collection";render();trackEvent("collection_tab_open")};
+el("close").onclick=()=>el("modal").classList.remove("open");el("modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("open")};document.addEventListener("keydown",e=>{if(e.key==="Escape")el("modal").classList.remove("open")});el("search").addEventListener("input",render);el("sort").addEventListener("change",render);
+ensureSupabase().then(()=>{db.auth.onAuthStateChange(()=>{setTimeout(updateAuthUI,0)});return updateAuthUI();}).catch(error=>{console.error('[MY DJ ROOM Supabase load]',error);showNotice('認証システムを読み込めませんでした。ページを再読み込みしてください。詳細: '+error.message);});
+</script>
+</body></html>
