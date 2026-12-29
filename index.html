@@ -675,9 +675,22 @@ el("communityPostList").addEventListener("click",async event=>{
   const postId=form.dataset.postId,parentCommentId=form.dataset.parentCommentId;
   if(!body||!postId||!parentCommentId){showNotice("返信内容を確認してください。");return;}
   replySend.disabled=true;replySend.textContent="SENDING…";
-  const {error}=await db.from("community_post_comments").insert({post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId});
-  if(error){console.error("[COMMUNITY reply click]",{message:error.message,code:error.code,details:error.details,hint:error.hint});showNotice("返信できませんでした："+error.message);replySend.disabled=false;replySend.textContent="SEND";return;}
-  await loadCommunityPosts();showNotice("返信しました。");return;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const {error}=await db.from("community_post_comments").insert({post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId}).abortSignal(controller.signal);
+   if(error)throw error;
+   input.value="";
+   showNotice("返信しました。");
+   await loadCommunityPosts();
+  }catch(error){
+   console.error("[COMMUNITY reply]",{message:error?.message,code:error?.code,details:error?.details,hint:error?.hint});
+   showNotice(error?.name==="AbortError"?"返信がタイムアウトしました。通信状態を確認してください。":"返信できませんでした："+(error?.message||"通信エラー"));
+  }finally{
+   clearTimeout(timer);
+   if(replySend.isConnected){replySend.disabled=false;replySend.textContent="SEND";}
+  }
+  return;
  }
  const reply=event.target.closest(".reply-comment");
  if(reply){const root=reply.closest("[data-comment-root]");if(!root)return;const existing=root.querySelector(".post-reply-form");if(existing){existing.remove();return;}const form=document.createElement("form");form.className="post-reply-form";form.dataset.postId=reply.closest("article").dataset.postId;form.dataset.parentCommentId=reply.dataset.commentId;form.style.cssText="display:flex;gap:7px;margin:9px 0 0 18px";const input=document.createElement("input");input.className="search";input.name="comment";input.maxLength=500;input.required=true;input.value="@"+reply.dataset.author+" ";input.placeholder="返信を書く…";input.style.cssText="min-width:0;flex:1";const send=document.createElement("button");send.className="filter";send.type="submit";send.textContent="SEND";form.append(input,send);root.append(form);input.focus();return;}
