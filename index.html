@@ -666,6 +666,19 @@ el("communityPostList").addEventListener("submit",async event=>{
  }
 });
 el("communityPostList").addEventListener("click",async event=>{
+ const replySend=event.target.closest('.post-reply-form button[type="submit"]');
+ if(replySend){
+  event.preventDefault();event.stopPropagation();
+  const form=replySend.closest(".post-reply-form");
+  if(!form||!session)return;
+  const input=form.querySelector('input[name="comment"]'),body=(input?.value||"").trim();
+  const postId=form.dataset.postId,parentCommentId=form.dataset.parentCommentId;
+  if(!body||!postId||!parentCommentId){showNotice("返信内容を確認してください。");return;}
+  replySend.disabled=true;replySend.textContent="SENDING…";
+  const {error}=await db.from("community_post_comments").insert({post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId});
+  if(error){console.error("[COMMUNITY reply click]",{message:error.message,code:error.code,details:error.details,hint:error.hint});showNotice("返信できませんでした："+error.message);replySend.disabled=false;replySend.textContent="SEND";return;}
+  await loadCommunityPosts();showNotice("返信しました。");return;
+ }
  const reply=event.target.closest(".reply-comment");
  if(reply){const root=reply.closest("[data-comment-root]");if(!root)return;const existing=root.querySelector(".post-reply-form");if(existing){existing.remove();return;}const form=document.createElement("form");form.className="post-reply-form";form.dataset.postId=reply.closest("article").dataset.postId;form.dataset.parentCommentId=reply.dataset.commentId;form.style.cssText="display:flex;gap:7px;margin:9px 0 0 18px";const input=document.createElement("input");input.className="search";input.name="comment";input.maxLength=500;input.required=true;input.value="@"+reply.dataset.author+" ";input.placeholder="返信を書く…";input.style.cssText="min-width:0;flex:1";const send=document.createElement("button");send.className="filter";send.type="submit";send.textContent="SEND";form.append(input,send);root.append(form);input.focus();return;}
 
