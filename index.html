@@ -44,6 +44,10 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   <p id="profileStatus" style="color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 12px">コレクター情報を登録できます。</p>
   <div id="profileSavedActions" style="display:none;gap:8px;flex-wrap:wrap;margin:0 0 16px"><a id="publicProfileView" class="filter" href="#" style="text-decoration:none">VIEW PUBLIC PROFILE ↗</a><button type="button" class="filter" id="editProfile">EDIT PROFILE</button></div>
   <form id="profileForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">PROFILE VISIBILITY
+      <select class="search" id="profileVisibility" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;background-color:var(--panel);color:var(--ink)"><option value="false">PRIVATE — 自分だけに表示</option><option value="true">PUBLIC — コレクター一覧に公開</option></select>
+      <small style="display:block;margin-top:5px;color:var(--muted)">PRIVATEではログアウト中や他の利用者には表示されません。</small>
+    </label>
     <label style="font-size:10px;color:var(--muted)">USERNAME *
       <input class="search" id="profileUsername" maxlength="32" minlength="2" required placeholder="Collector name" style="display:block;width:100%;margin-top:6px">
     </label>
@@ -74,7 +78,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
       <span id="profileSaveMessage" role="status" aria-live="polite" style="font-size:11px;color:var(--muted)"></span>
     </div>
   </form>
-  <p style="font-size:10px;color:#827b6d;line-height:1.6;margin:14px 0 0">プロフィール情報は公開されます。メールアドレスは公開しません。コレクション自体の公開設定は別途実装します。</p>
+  <p style="font-size:10px;color:#827b6d;line-height:1.6;margin:14px 0 0">プロフィールの公開範囲はPRIVATE / PUBLICから選択できます。メールアドレスと個人用コレクションは公開されません。</p>
 </section>
 <section id="communityProfiles" style="margin:22px 0 30px;padding:18px;border:1px solid var(--line);background:var(--panel)">
  <div class="detail-label">VINYL DIG COMMUNITY</div>
@@ -345,7 +349,8 @@ async function loadCollectorProfile(){
  await loadFavoriteArtistOptions();
  const {data,error}=await db.from("profiles").select("id,username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
  if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
- el("profileStatus").textContent=data?"プロフィールは公開中です。編集する場合は EDIT PROFILE を押してください。":"はじめまして。ユーザー名を登録して、コレクタープロフィールを作成しましょう。";
+ el("profileStatus").textContent=data?(data.is_public?"プロフィールは公開中です。":"プロフィールはPRIVATEです。本人だけが確認できます。"):"はじめまして。初期設定はPRIVATEです。";
+ el("profileVisibility").value=data?.is_public?"true":"false";
  el("profileForm").style.display=data?"none":"grid";
  el("profileSavedActions").style.display=data?"flex":"none";
  el("profileUsername").value=data?.username||"";
@@ -384,10 +389,10 @@ el("profileForm").addEventListener("submit",async event=>{
    const publicData=db.storage.from("personal-record-covers").getPublicUrl(path);
    avatarUrl=publicData.data.publicUrl;
   }
-  const payload={id:session.user.id,username:el("profileUsername").value.trim(),avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:(citySelect.value==="__other__"?cityOther.value:citySelect.value).trim()||null,favorite_genres:Array.from(selectedFavoriteGenres),favorite_artists:Array.from(el("profileArtists").selectedOptions).map(option=>option.value)};
+  const payload={id:session.user.id,username:el("profileUsername").value.trim(),is_public:el("profileVisibility").value==="true",avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:(citySelect.value==="__other__"?cityOther.value:citySelect.value).trim()||null,favorite_genres:Array.from(selectedFavoriteGenres),favorite_artists:Array.from(el("profileArtists").selectedOptions).map(option=>option.value)};
   const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
   if(error)throw error;
-  el("profileStatus").textContent="プロフィールを保存しました。";
+  el("profileStatus").textContent=payload.is_public?"プロフィールを公開しました。":"プロフィールをPRIVATEで保存しました。";
  const publicLink=el("publicProfileView");publicLink.href=profileUrl(payload.username);
   el("profileForm").style.display="none";el("profileSavedActions").style.display="flex";
   selectedAvatarFile=null;
@@ -411,7 +416,7 @@ async function loadPublicCollectorProfiles(){
  const list=el("publicProfileList"),detail=el("publicProfileDetail"),status=el("communityStatus");
  const target=new URLSearchParams(location.search).get("collector");
  if(target){
-  const {data,error}=await db.from("profiles").select("username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("username",target).maybeSingle();
+  const {data,error}=await db.from("profiles").select("id,username,is_public,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("username",target).maybeSingle();
   if(error){status.textContent="プロフィールを読み込めませんでした。";return;}
   if(!data){status.textContent="このコレクタープロフィールは見つかりませんでした。";return;}
   const avatar=data.avatar_url?'<img src="'+escapeProfileText(data.avatar_url)+'" alt="Collector avatar" style="width:104px;height:104px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);margin-bottom:12px">':"";
@@ -425,7 +430,7 @@ async function loadPublicCollectorProfiles(){
   detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3>'+detailFollow+'<p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
   detail.style.display="block";status.textContent="公開コレクタープロフィール";
  }
- const {data,error}=await db.from("profiles").select("id,username,avatar_url,country,city").order("username").limit(60);
+ const {data,error}=await db.from("profiles").select("id,username,avatar_url,country,city").eq("is_public",true).order("username").limit(60);
  if(error){console.error("[COMMUNITY profiles]",error);if(!target)status.textContent="コレクター一覧を読み込めませんでした。";return;}
  let followingIds=[];
  if(session){const {data:following}=await db.from("follows").select("following_id").eq("follower_id",session.user.id);followingIds=(following||[]).map(row=>row.following_id);}
