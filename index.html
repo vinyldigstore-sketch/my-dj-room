@@ -62,6 +62,10 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
       <select class="search" id="profileVisibility" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;background-color:var(--panel);color:var(--ink)"><option value="false">PRIVATE — 自分だけに表示</option><option value="true">PUBLIC — コレクター一覧に公開</option></select>
       <small style="display:block;margin-top:5px;color:var(--muted)">PRIVATEではログアウト中や他の利用者には表示されません。</small>
     </label>
+    <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">MY RECORD COLLECTION VISIBILITY
+      <select class="search" id="collectionVisibility" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;background-color:var(--panel);color:var(--ink)"><option value="false">PRIVATE — 自分だけに表示</option><option value="true">PUBLIC — 公開コレクションとして表示</option></select>
+      <small style="display:block;margin-top:5px;color:var(--muted)">PUBLICにすると、公開プロフィールを閲覧できるログインユーザーに、公開カタログからMY COLLECTIONへ追加したレコードだけが表示されます。個人追加レコード・メールアドレスは公開されません。</small>
+    </label>
     <label style="font-size:10px;color:var(--muted)">USERNAME *
       <input class="search" id="profileUsername" maxlength="32" minlength="2" required placeholder="Collector name" style="display:block;width:100%;margin-top:6px">
     </label>
@@ -361,10 +365,13 @@ async function loadCollectorProfile(){
  if(!session)return;
  el("profileSaveMessage").textContent="";
  await loadFavoriteArtistOptions();
- const {data,error}=await db.from("profiles").select("id,username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
+ const {data,error}=await db.from("profiles").select("id,username,is_public,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
  if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
  el("profileStatus").textContent=data?(data.is_public?"プロフィールは公開中です。":"プロフィールはPRIVATEです。本人だけが確認できます。"):"はじめまして。初期設定はPRIVATEです。";
  el("profileVisibility").value=data?.is_public?"true":"false";
+ const {data:collectionSetting,error:collectionSettingError}=await db.from("collection_visibility").select("is_public").eq("user_id",session.user.id).maybeSingle();
+ if(collectionSettingError){console.error("[COLLECTION visibility load]",collectionSettingError);}
+ el("collectionVisibility").value=collectionSetting?.is_public?"true":"false";
  el("profileForm").style.display=data?"none":"grid";
  el("profileSavedActions").style.display=data?"flex":"none";
  el("profileUsername").value=data?.username||"";
@@ -406,6 +413,8 @@ el("profileForm").addEventListener("submit",async event=>{
   const payload={id:session.user.id,username:el("profileUsername").value.trim(),is_public:el("profileVisibility").value==="true",avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:(citySelect.value==="__other__"?cityOther.value:citySelect.value).trim()||null,favorite_genres:Array.from(selectedFavoriteGenres),favorite_artists:Array.from(el("profileArtists").selectedOptions).map(option=>option.value)};
   const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
   if(error)throw error;
+  const {error:visibilityError}=await db.from("collection_visibility").upsert({user_id:session.user.id,is_public:el("collectionVisibility").value==="true",updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(visibilityError)throw visibilityError;
   el("profileStatus").textContent=payload.is_public?"プロフィールを公開しました。":"プロフィールをPRIVATEで保存しました。";
  const publicLink=el("publicProfileView");publicLink.style.display=payload.is_public?"inline-block":"none";if(payload.is_public)publicLink.href=profileUrl(payload.username);
   el("profileForm").style.display="none";el("profileSavedActions").style.display="flex";
@@ -445,6 +454,17 @@ async function loadPublicCollectorProfiles(){
    detailFollow='<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(data.id)+'" style="margin:10px 0">'+(existingFollow?"FOLLOWING":"FOLLOW")+'</button>';
   }
   detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3>'+detailFollow+'<p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
+  let collectionHtml='<section style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="detail-label">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:12px">このコレクターはコレクションを公開していません。</p></section>';
+  const {data:visibility}=await db.from("collection_visibility").select("is_public").eq("user_id",data.id).maybeSingle();
+  if(visibility?.is_public){
+   const {data:publicRecords,error:recordsError}=await db.from("user_records").select("record_id,added_at,records(artist,album,genre,cover_image_url,article_url)").eq("user_id",data.id).order("added_at",{ascending:false});
+   if(recordsError){console.error("[PUBLIC COLLECTION]",recordsError);collectionHtml='<section style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="detail-label">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:12px">コレクションを読み込めませんでした。</p></section>';}
+   else {
+    const rows=(publicRecords||[]).filter(row=>row.records).map(row=>{const r=row.records;const cover=r.cover_image_url?'<img src="'+escapeProfileText(r.cover_image_url)+'" alt="" style="width:58px;height:58px;object-fit:cover;border:1px solid var(--line)">':'<div style="width:58px;height:58px;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold)">VINYL</div>';const body='<span style="min-width:0"><strong style="display:block;overflow-wrap:anywhere">'+escapeProfileText(r.album)+'</strong><small style="display:block;color:var(--muted);margin-top:4px">'+escapeProfileText(r.artist)+' · '+escapeProfileText(r.genre||"")+'</small></span>';const content='<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">'+cover+body+'</div>';return r.article_url?'<a href="'+escapeProfileText(r.article_url)+'" target="_blank" rel="noopener" style="display:block;color:var(--ink);text-decoration:none">'+content+'</a>':content;}).join("");
+    collectionHtml='<section style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><div class="detail-label">PUBLIC RECORD COLLECTION</div><p style="color:var(--muted);font-size:12px">'+(publicRecords||[]).length+' RECORDS</p>'+(rows||'<p style="color:var(--muted);font-size:12px">公開されているレコードはまだありません。</p>')+'</section>';
+   }
+  }
+  detail.innerHTML+=collectionHtml;
   detail.style.display="block";status.textContent="公開コレクタープロフィール";
   }
  }
