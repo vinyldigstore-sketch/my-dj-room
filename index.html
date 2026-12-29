@@ -68,11 +68,18 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
       <small style="display:block;margin-top:5px;color:var(--muted)">公開カタログに掲載されたアーティストから複数選択できます。新しい記事・レコードが公開カタログに追加されると、選択肢にも自動反映されます。</small>
     </label>
     <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <button class="filter active" id="saveProfile" type="submit">SAVE PROFILE</button>
+      <button class="filter active" id="saveProfile" type="submit">SAVE PROFILE</button><a id="publicProfileLink" class="filter" href="#" style="display:none;text-decoration:none">VIEW PUBLIC PROFILE ↗</a>
       <span id="profileSaveMessage" role="status" aria-live="polite" style="font-size:11px;color:var(--muted)"></span>
     </div>
   </form>
   <p style="font-size:10px;color:#827b6d;line-height:1.6;margin:14px 0 0">プロフィール情報は公開されます。メールアドレスは公開しません。コレクション自体の公開設定は別途実装します。</p>
+</section>
+<section id="communityProfiles" style="margin:22px 0 30px;padding:18px;border:1px solid var(--line);background:var(--panel)">
+ <div class="detail-label">VINYL DIG COMMUNITY</div>
+ <h2 style="font:24px Georgia,serif;margin:7px 0">COLLECTOR PROFILES</h2>
+ <p id="communityStatus" style="font-size:12px;color:var(--muted);line-height:1.6">世界のレコードコレクターを探す。</p>
+ <div id="publicProfileDetail" style="display:none;margin:14px 0;padding:14px;border:1px solid var(--gold)"></div>
+ <div id="publicProfileList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px"></div>
 </section>
 <div class="toolbar"><div class="section-title" id="listTitle">RECORD CATALOG</div><div class="controls"><input class="search" id="search" placeholder="Search records / artists" aria-label="Search records"><select class="sort" id="sort" aria-label="Sort records"><option value="recent">Recently acquired</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option></select></div></div>
 <div class="controls" style="margin-top:18px"><button class="filter active" id="catalogTab">DISCOVER CATALOG</button><button class="filter" id="collectionTab">MY COLLECTION</button></div><nav class="filters" id="filters" aria-label="Genre filters"></nav>
@@ -278,6 +285,7 @@ async function loadCollectorProfile(){
  if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
  el("profileStatus").textContent=data?"コレクター情報を編集できます。":"はじめまして。ユーザー名を登録して、コレクタープロフィールを作成しましょう。";
  el("profileUsername").value=data?.username||"";
+ const publicLink=el("publicProfileLink");publicLink.style.display=data?.username?"inline-block":"none";if(data?.username)publicLink.href=profileUrl(data.username);
  el("profileAvatarFile").value="";
  el("profileAvatarPreview").src=data?.avatar_url||"";
  el("profileAvatarPreview").style.display=data?.avatar_url?"block":"none";
@@ -314,6 +322,7 @@ el("profileForm").addEventListener("submit",async event=>{
   const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
   if(error)throw error;
   el("profileStatus").textContent="プロフィールを保存しました。";
+ const publicLink=el("publicProfileLink");publicLink.href=profileUrl(payload.username);publicLink.style.display="inline-block";
   selectedAvatarFile=null;
   el("profileSaveMessage").textContent="保存しました。";
   trackEvent("collector_profile_saved");
@@ -323,7 +332,32 @@ el("profileForm").addEventListener("submit",async event=>{
   el("profileSaveMessage").textContent=message;
  }finally{button.disabled=false;button.textContent="SAVE PROFILE";}
 });
-async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();render();await prepareArticleAdd()}
+function escapeProfileText(value){return String(value||"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function profileUrl(username){const url=new URL(location.href);url.searchParams.set("collector",username);return url.pathname+url.search+url.hash;}
+function renderPublicProfileCard(profile){
+ const name=escapeProfileText(profile.username),place=[profile.city,profile.country].filter(Boolean).map(escapeProfileText).join(", ");
+ const avatar=profile.avatar_url?'<img src="'+escapeProfileText(profile.avatar_url)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:50%;border:1px solid var(--gold)">':'<div style="width:58px;height:58px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:22px Georgia,serif">V</div>';
+ return '<a href="'+escapeProfileText(profileUrl(profile.username))+'" style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none">'+avatar+'<span><strong style="display:block">'+name+'</strong><small style="color:var(--muted)">'+(place||"VINYL DIG COLLECTOR")+'</small></span></a>';
+}
+async function loadPublicCollectorProfiles(){
+ const list=el("publicProfileList"),detail=el("publicProfileDetail"),status=el("communityStatus");
+ const target=new URLSearchParams(location.search).get("collector");
+ if(target){
+  const {data,error}=await db.from("profiles").select("username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("username",target).maybeSingle();
+  if(error){status.textContent="プロフィールを読み込めませんでした。";return;}
+  if(!data){status.textContent="このコレクタープロフィールは見つかりませんでした。";return;}
+  const avatar=data.avatar_url?'<img src="'+escapeProfileText(data.avatar_url)+'" alt="Collector avatar" style="width:104px;height:104px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);margin-bottom:12px">':"";
+  const genres=(data.favorite_genres||[]).map(escapeProfileText).join(" · ");
+  const artists=(data.favorite_artists||[]).map(escapeProfileText).join(" · ");
+  detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3><p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
+  detail.style.display="block";status.textContent="公開コレクタープロフィール";
+ }
+ const {data,error}=await db.from("profiles").select("username,avatar_url,country,city").order("username").limit(60);
+ if(error){console.error("[COMMUNITY profiles]",error);if(!target)status.textContent="コレクター一覧を読み込めませんでした。";return;}
+ list.innerHTML=(data||[]).map(renderPublicProfileCard).join("");
+ if(!target)status.textContent=(data||[]).length?"公開中のコレクター":"まだ公開プロフィールはありません。プロフィールを登録するとここに表示されます。";
+}
+async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();await loadPublicCollectorProfiles();render();await prepareArticleAdd()}
 function authErrorMessage(error,mode){
  const code=error?.code||error?.name||'';
  const message=String(error?.message||'');
