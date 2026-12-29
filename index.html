@@ -26,6 +26,20 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
 .note{margin-top:46px;border-top:1px solid var(--line);padding-top:16px;color:#827b6d;font-size:10px;line-height:1.7}
 .modal{position:fixed;inset:0;background:#000b;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.dialog{width:min(720px,100%);background:#20211d;border:1px solid var(--line);display:grid;grid-template-columns:minmax(0, .9fr) 1.1fr;gap:24px;padding:22px;position:relative}.dialog .cover{width:100%}.dialog h2{font:30px Georgia,serif;margin:10px 0}.dialog p{color:var(--muted);font-size:12px;line-height:1.8}.close{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--ink);font-size:24px}.detail-label{font-size:9px;letter-spacing:.18em;color:var(--gold)}.link{display:inline-block;color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold);padding:7px 0;margin-top:10px;font-size:11px}
 @media(max-width:760px){.top{align-items:flex-start;gap:12px}.top-actions{flex-direction:column;align-items:flex-end;gap:8px}.home-link{font-size:9px;padding:8px 9px}.level{font-size:9px;padding:7px 9px}.shell{padding:20px 16px 52px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px}.dialog{grid-template-columns:1fr;gap:14px;max-height:90vh;overflow:auto}.dialog .cover{max-width:260px;margin:auto}.hero{padding-top:32px}.toolbar{align-items:flex-start}.controls{width:100%}.search{flex:1;min-width:120px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:13px 11px}.stat b{font-size:27px}}
+
+/* Collector profile cards: keep identity and follow action in separate columns. */
+.collector-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);min-width:0}
+.collector-link{display:flex;align-items:center;gap:12px;min-width:0;color:var(--ink);text-decoration:none}
+.collector-avatar{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:50%;border:1px solid var(--gold)}
+.collector-avatar-placeholder{display:grid;place-items:center;color:var(--gold);font:22px Georgia,serif}
+.collector-info{display:block;min-width:0;overflow-wrap:anywhere}
+.collector-info strong{display:block;line-height:1.35}
+.collector-info small{display:block;margin-top:3px;color:var(--muted);line-height:1.4}
+.collector-card .community-follow{margin:0;justify-self:end;white-space:nowrap}
+@media(max-width:480px){
+ .collector-card{grid-template-columns:minmax(0,1fr);gap:10px}
+ .collector-card .community-follow{justify-self:start;margin-left:70px}
+}
 </style>
 </head>
 <body>
@@ -408,9 +422,9 @@ function escapeProfileText(value){return String(value||"").replace(/[&<>"']/g,ch
 function profileUrl(username){const url=new URL(location.href);url.searchParams.set("collector",username);return url.pathname+url.search+url.hash;}
 function renderPublicProfileCard(profile,followingIds=[],viewerId=null){
  const name=escapeProfileText(profile.username),place=[profile.city,profile.country].filter(Boolean).map(escapeProfileText).join(", ");
- const avatar=profile.avatar_url?'<img src="'+escapeProfileText(profile.avatar_url)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:50%;border:1px solid var(--gold)">':'<div style="width:58px;height:58px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:22px Georgia,serif">V</div>';
- const follow=viewerId&&profile.id!==viewerId?'<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(profile.id)+'" style="margin-left:auto;white-space:nowrap">'+(followingIds.includes(profile.id)?"FOLLOWING":"FOLLOW")+'</button>':"";
- return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line)"><a href="'+escapeProfileText(profileUrl(profile.username))+'" style="display:flex;gap:12px;align-items:center;min-width:0;flex:1;color:var(--ink);text-decoration:none">'+avatar+'<span><strong style="display:block">'+name+'</strong><small style="color:var(--muted)">'+(place||"VINYL DIG COLLECTOR")+'</small></span></a>'+follow+'</div>';
+ const avatar=profile.avatar_url?'<img src="'+escapeProfileText(profile.avatar_url)+'" alt="" class="collector-avatar">':'<div class="collector-avatar collector-avatar-placeholder">V</div>';
+ const follow=viewerId&&profile.id!==viewerId?'<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(profile.id)+'">'+(followingIds.includes(profile.id)?"FOLLOWING":"FOLLOW")+'</button>':"";
+ return '<div class="collector-card"><a class="collector-link" href="'+escapeProfileText(profileUrl(profile.username))+'">'+avatar+'<span class="collector-info"><strong>'+name+'</strong><small>'+(place||"VINYL DIG COLLECTOR")+'</small></span></a>'+follow+'</div>';
 }
 async function loadPublicCollectorProfiles(){
  const section=el("communityProfiles"),list=el("publicProfileList"),detail=el("publicProfileDetail"),status=el("communityStatus");
