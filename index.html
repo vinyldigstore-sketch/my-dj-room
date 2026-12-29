@@ -294,8 +294,10 @@ function updateGenreCount(){
  summary.textContent=values.length?values.length+"項目： "+values.join("、"):"0項目";
 }
 function syncGenreCheckboxes(values){
- const host=el("profileGenreChoices");if(!host)return;
+ const host=el("profileGenreChoices");
  const set=values instanceof Set?values:new Set(values||[]);
+ if(!(values instanceof Set)){selectedFavoriteGenres.clear();set.forEach(v=>selectedFavoriteGenres.add(v));updateGenreCount();}
+ if(!host)return;
  host.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=set.has(input.value);});
 }
 async function loadFavoriteArtistOptions(){
