@@ -65,7 +65,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
       <details id="profileGenreDropdown" style="margin-top:6px"><summary id="profileGenreSummary" style="list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;min-height:48px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px"><span>0項目</span><span aria-hidden="true" style="color:var(--gold)">⌄</span></summary><div id="profileGenrePanel" style="margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><div id="profileGenreChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="profileGenreApply" class="filter active">選択を確定</button></div></div></details><small style="display:block;margin-top:5px;color:var(--muted)">好きなジャンルを複数選択できます / Select multiple genres</small>
     </label>
     <label style="grid-column:1/-1;font-size:10px;color:var(--muted)">FAVORITE ARTISTS (PUBLIC CATALOG)
-      <select class="search" id="profileArtists" multiple size="7" aria-label="Select favorite artists from public catalog" style="display:block;width:100%;margin-top:6px;min-height:170px;padding:8px 12px;background-color:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px"></select>
+      <select id="profileArtists" multiple aria-label="Selected favorite artists" style="display:none"></select><details id="profileArtistDropdown" style="margin-top:6px"><summary id="profileArtistSummary" style="list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;min-height:48px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px"><span>0項目</span><span aria-hidden="true" style="color:var(--gold)">⌄</span></summary><div id="profileArtistPanel" style="margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><input id="profileArtistSearch" type="search" placeholder="アーティストを検索 / Search artists" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px"><div id="profileArtistChoices" style="display:grid;grid-template-columns:1fr;gap:7px;max-height:240px;overflow:auto"></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="profileArtistApply" class="filter active">選択を確定</button></div></div></details>
       <small style="display:block;margin-top:5px;color:var(--muted)">公開カタログに掲載されたアーティストから複数選択できます。新しい記事・レコードが公開カタログに追加されると、選択肢にも自動反映されます。</small>
     </label>
     <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
@@ -179,6 +179,7 @@ function populateFavoriteArtists(catalogRows){
  const artists=[...new Set((catalogRows||[]).map(row=>(row.artist||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  select.innerHTML="";
  artists.forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;option.selected=selected.has(name);select.appendChild(option);});
+ renderFavoriteArtistDropdown();
 }
 async function refreshOwned(){ownedIds.clear();ownedRecordCount=0;recordIds.clear();const {data:catalog,error:catError}=await db.from("records").select("id,artist,album,genre,article_slug,article_url,cover_image_url,is_published").eq("is_published",true);if(catError){console.error(catError);showNotice("Supabaseのレコード一覧を読み込めませんでした。公開設定とRLSを確認してください。");return;}populateFavoriteArtists(catalog||[]);publishedSlugs.clear();for(const row of catalog||[]){publishedSlugs.add(row.article_slug);recordIds.set(row.article_slug,row.id);const record=records.find(r=>r.articleSlug===row.article_slug);if(record){record.articleUrl=row.article_url||record.articleUrl;record.art=row.cover_image_url||record.art;record.artist=row.artist||record.artist;record.title=row.album||record.title;record.genre=row.genre||record.genre;}}if(!session){render();return;}const {data,error}=await db.from("user_records").select("record_id, records(article_slug)").eq("user_id",session.user.id);if(error){console.error(error);showNotice("コレクションを読み込めませんでした。設定を確認してください。");return;}ownedRecordCount=(data||[]).length;for(const row of data||[]){const slug=row.records?.article_slug;const record=records.find(r=>r.articleSlug===slug);if(record)ownedIds.add(record.id)}}
 function clearAddParameter(){const params=new URLSearchParams(location.search);params.delete("add");const query=params.toString();history.replaceState({},document.title,location.pathname+(query?"?"+query:"")+location.hash)}
@@ -298,6 +299,26 @@ function syncGenreCheckboxes(values){
  if(!host)return;
  host.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=set.has(input.value);});
 }
+let draftFavoriteArtists=new Set();
+function updateArtistSummary(){
+ const values=Array.from(el("profileArtists").selectedOptions).map(o=>o.value);
+ const summary=el("profileArtistSummary");if(summary)summary.innerHTML="";
+ if(summary){const label=document.createElement("span");label.textContent=values.length?values.length+"項目："+values.join("、"):"0項目";const arrow=document.createElement("span");arrow.textContent="⌄";arrow.style.color="var(--gold)";summary.append(label,arrow);}
+}
+function renderFavoriteArtistDropdown(){
+ const select=el("profileArtists"),host=el("profileArtistChoices"),dropdown=el("profileArtistDropdown");
+ if(!select||!host||!dropdown)return;
+ const current=new Set(Array.from(select.selectedOptions).map(o=>o.value));
+ draftFavoriteArtists=new Set(current);host.innerHTML="";
+ Array.from(select.options).forEach(option=>{
+  const label=document.createElement("label");label.dataset.artist=option.value.toLowerCase();
+  label.style.cssText="display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:12px;cursor:pointer";
+  const input=document.createElement("input");input.type="checkbox";input.value=option.value;input.checked=current.has(option.value);input.style.cssText="accent-color:var(--gold);width:19px;height:19px;flex:0 0 auto";
+  input.addEventListener("change",()=>{if(input.checked)draftFavoriteArtists.add(option.value);else draftFavoriteArtists.delete(option.value);});
+  const name=document.createElement("span");name.textContent=option.textContent;label.append(input,name);host.appendChild(label);
+ });
+ updateArtistSummary();
+}
 async function loadFavoriteArtistOptions(){
  const select=el("profileArtists");
  select.innerHTML="";
@@ -310,8 +331,12 @@ async function loadFavoriteArtistOptions(){
  const names=[...new Set((data||[]).map(row=>(row.artist||"").trim()).filter(Boolean))];
  names.forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;select.appendChild(option);});
  if(!names.length)select.innerHTML='<option value="" disabled>公開カタログにアーティストがありません</option>';
+ renderFavoriteArtistDropdown();
  return true;
 }
+el("profileArtistDropdown")?.addEventListener("toggle",()=>{if(el("profileArtistDropdown").open){draftFavoriteArtists=new Set(Array.from(el("profileArtists").selectedOptions).map(o=>o.value));el("profileArtistChoices").querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=draftFavoriteArtists.has(input.value));}});
+el("profileArtistApply")?.addEventListener("click",()=>{const select=el("profileArtists");Array.from(select.options).forEach(option=>{option.selected=draftFavoriteArtists.has(option.value);});updateArtistSummary();el("profileArtistDropdown").open=false;});
+el("profileArtistSearch")?.addEventListener("input",event=>{const q=event.target.value.trim().toLowerCase();el("profileArtistChoices").querySelectorAll("label").forEach(label=>{label.style.display=label.dataset.artist.includes(q)?"flex":"none";});});
 async function loadCollectorProfile(){
  const panel=el("profilePanel");panel.style.display=session?"block":"none";
  if(!session)return;
