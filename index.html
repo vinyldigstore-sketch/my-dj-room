@@ -342,7 +342,7 @@ async function loadCollectorProfile(){
  if(!session)return;
  el("profileSaveMessage").textContent="";
  await loadFavoriteArtistOptions();
- const {data,error}=await db.from("profiles").select("username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
+ const {data,error}=await db.from("profiles").select("id,username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
  if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
  el("profileStatus").textContent=data?"コレクター情報を編集できます。":"はじめまして。ユーザー名を登録して、コレクタープロフィールを作成しましょう。";
  el("profileUsername").value=data?.username||"";
@@ -396,10 +396,11 @@ el("profileForm").addEventListener("submit",async event=>{
 });
 function escapeProfileText(value){return String(value||"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function profileUrl(username){const url=new URL(location.href);url.searchParams.set("collector",username);return url.pathname+url.search+url.hash;}
-function renderPublicProfileCard(profile){
+function renderPublicProfileCard(profile,followingIds=[],viewerId=null){
  const name=escapeProfileText(profile.username),place=[profile.city,profile.country].filter(Boolean).map(escapeProfileText).join(", ");
  const avatar=profile.avatar_url?'<img src="'+escapeProfileText(profile.avatar_url)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:50%;border:1px solid var(--gold)">':'<div style="width:58px;height:58px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:22px Georgia,serif">V</div>';
- return '<a href="'+escapeProfileText(profileUrl(profile.username))+'" style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none">'+avatar+'<span><strong style="display:block">'+name+'</strong><small style="color:var(--muted)">'+(place||"VINYL DIG COLLECTOR")+'</small></span></a>';
+ const follow=viewerId&&profile.id!==viewerId?'<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(profile.id)+'" style="margin-left:auto;white-space:nowrap">'+(followingIds.includes(profile.id)?"FOLLOWING":"FOLLOW")+'</button>':"";
+ return '<div style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line)"><a href="'+escapeProfileText(profileUrl(profile.username))+'" style="display:flex;gap:12px;align-items:center;min-width:0;flex:1;color:var(--ink);text-decoration:none">'+avatar+'<span><strong style="display:block">'+name+'</strong><small style="color:var(--muted)">'+(place||"VINYL DIG COLLECTOR")+'</small></span></a>'+follow+'</div>';
 }
 async function loadPublicCollectorProfiles(){
  const list=el("publicProfileList"),detail=el("publicProfileDetail"),status=el("communityStatus");
@@ -411,12 +412,19 @@ async function loadPublicCollectorProfiles(){
   const avatar=data.avatar_url?'<img src="'+escapeProfileText(data.avatar_url)+'" alt="Collector avatar" style="width:104px;height:104px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);margin-bottom:12px">':"";
   const genres=(data.favorite_genres||[]).map(escapeProfileText).join(" · ");
   const artists=(data.favorite_artists||[]).map(escapeProfileText).join(" · ");
-  detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3><p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
+  let detailFollow="";
+  if(session&&session.user.id!==data.id){
+   const {data:existingFollow}=await db.from("follows").select("following_id").eq("follower_id",session.user.id).eq("following_id",data.id).maybeSingle();
+   detailFollow='<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(data.id)+'" style="margin:10px 0">'+(existingFollow?"FOLLOWING":"FOLLOW")+'</button>';
+  }
+  detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3>'+detailFollow+<p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
   detail.style.display="block";status.textContent="公開コレクタープロフィール";
  }
- const {data,error}=await db.from("profiles").select("username,avatar_url,country,city").order("username").limit(60);
+ const {data,error}=await db.from("profiles").select("id,username,avatar_url,country,city").order("username").limit(60);
  if(error){console.error("[COMMUNITY profiles]",error);if(!target)status.textContent="コレクター一覧を読み込めませんでした。";return;}
- list.innerHTML=(data||[]).map(renderPublicProfileCard).join("");
+ let followingIds=[];
+ if(session){const {data:following}=await db.from("follows").select("following_id").eq("follower_id",session.user.id);followingIds=(following||[]).map(row=>row.following_id);}
+ list.innerHTML=(data||[]).map(profile=>renderPublicProfileCard(profile,followingIds,session?.user?.id||null)).join("");
  if(!target)status.textContent=(data||[]).length?"公開中のコレクター":"まだ公開プロフィールはありません。プロフィールを登録するとここに表示されます。";
 }
 renderGenreCheckboxes();
@@ -467,6 +475,26 @@ async function runAuthAction(mode){
  }
 }
 window.runAuthAction=runAuthAction;
+el("publicProfileList").addEventListener("click",async event=>{
+ const button=event.target.closest(".community-follow");if(!button)return;
+ if(!session){showNotice("フォローするにはログインしてください。");return;}
+ const targetId=button.dataset.userId;if(!targetId||targetId===session.user.id)return;
+ button.disabled=true;
+ const following=button.textContent.trim()==="FOLLOWING";
+ const result=following?await db.from("follows").delete().eq("follower_id",session.user.id).eq("following_id",targetId):await db.from("follows").insert({follower_id:session.user.id,following_id:targetId});
+ button.disabled=false;
+ if(result.error){console.error("[COMMUNITY follow]",result.error);showNotice("フォローを更新できませんでした。");return;}
+ await loadPublicCollectorProfiles();showNotice(following?"フォローを解除しました。":"フォローしました。");
+});
+el("publicProfileDetail").addEventListener("click",async event=>{
+ const button=event.target.closest(".community-follow");if(!button)return;
+ if(!session){showNotice("フォローするにはログインしてください。");return;}
+ const targetId=button.dataset.userId;if(!targetId||targetId===session.user.id)return;
+ button.disabled=true;const following=button.textContent.trim()==="FOLLOWING";
+ const result=following?await db.from("follows").delete().eq("follower_id",session.user.id).eq("following_id",targetId):await db.from("follows").insert({follower_id:session.user.id,following_id:targetId});
+ button.disabled=false;if(result.error){console.error("[COMMUNITY follow]",result.error);showNotice("フォローを更新できませんでした。");return;}
+ await loadPublicCollectorProfiles();showNotice(following?"フォローを解除しました。":"フォローしました。");
+});
 el("signOut").onclick=async()=>{await db.auth.signOut();view="catalog";await updateAuthUI()};
 el("confirmAddButton").onclick=confirmArticleAdd;el("cancelAddButton").onclick=cancelArticleAdd;
 el("catalogTab").onclick=()=>{view="catalog";render();trackEvent("catalog_tab_open")};el("collectionTab").onclick=()=>{if(!session){showNotice("MY COLLECTIONを見るにはログインしてください。");return;}view="collection";render();trackEvent("collection_tab_open")};
