@@ -41,7 +41,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
 <section id="profilePanel" style="display:none;margin:18px 0 28px;padding:20px;border:1px solid var(--gold);background:var(--panel)">
   <div class="detail-label">VINYL DIG COLLECTOR PROFILE</div>
   <h2 style="font:26px Georgia,serif;margin:8px 0 6px">MY PROFILE</h2>
-  <p id="profileStatus" style="color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 16px">コレクター情報を登録できます。</p>
+  <p id="profileStatus" style="color:var(--muted);font-size:12px;line-height:1.7;margin:0 0 12px">コレクター情報を登録できます。</p>
+  <div id="profileSavedActions" style="display:none;gap:8px;flex-wrap:wrap;margin:0 0 16px"><a id="publicProfileView" class="filter" href="#" style="text-decoration:none">VIEW PUBLIC PROFILE ↗</a><button type="button" class="filter" id="editProfile">EDIT PROFILE</button></div>
   <form id="profileForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
     <label style="font-size:10px;color:var(--muted)">USERNAME *
       <input class="search" id="profileUsername" maxlength="32" minlength="2" required placeholder="Collector name" style="display:block;width:100%;margin-top:6px">
@@ -69,7 +70,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
       <small style="display:block;margin-top:5px;color:var(--muted)">公開カタログに掲載されたアーティストから複数選択できます。新しい記事・レコードが公開カタログに追加されると、選択肢にも自動反映されます。</small>
     </div>
     <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <button class="filter active" id="saveProfile" type="submit">SAVE PROFILE</button><a id="publicProfileLink" class="filter" href="#" style="display:none;text-decoration:none">VIEW PUBLIC PROFILE ↗</a>
+      <button class="filter active" id="saveProfile" type="submit">SAVE PROFILE</button>
       <span id="profileSaveMessage" role="status" aria-live="polite" style="font-size:11px;color:var(--muted)"></span>
     </div>
   </form>
@@ -344,9 +345,11 @@ async function loadCollectorProfile(){
  await loadFavoriteArtistOptions();
  const {data,error}=await db.from("profiles").select("id,username,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("id",session.user.id).maybeSingle();
  if(error){console.error("[MY PROFILE load]",error);el("profileStatus").textContent="プロフィールを読み込めませんでした。時間をおいて再度お試しください。";return;}
- el("profileStatus").textContent=data?"コレクター情報を編集できます。":"はじめまして。ユーザー名を登録して、コレクタープロフィールを作成しましょう。";
+ el("profileStatus").textContent=data?"プロフィールは公開中です。編集する場合は EDIT PROFILE を押してください。":"はじめまして。ユーザー名を登録して、コレクタープロフィールを作成しましょう。";
+ el("profileForm").style.display=data?"none":"grid";
+ el("profileSavedActions").style.display=data?"flex":"none";
  el("profileUsername").value=data?.username||"";
- const publicLink=el("publicProfileLink");publicLink.style.display=data?.username?"inline-block":"none";if(data?.username)publicLink.href=profileUrl(data.username);
+ const publicLink=el("publicProfileView");if(data?.username)publicLink.href=profileUrl(data.username);
  el("profileAvatarFile").value="";
  el("profileAvatarPreview").src=data?.avatar_url||"";
  el("profileAvatarPreview").style.display=data?.avatar_url?"block":"none";
@@ -362,6 +365,7 @@ async function loadCollectorProfile(){
  Array.from(artistSelect.options).forEach(option=>{option.selected=savedArtists.includes(option.value);});
  renderFavoriteArtistDropdown();
 }
+el("editProfile").addEventListener("click",()=>{el("profileForm").style.display="grid";el("profileSavedActions").style.display="none";el("profileSaveMessage").textContent="";});
 el("profileForm").addEventListener("submit",async event=>{
  event.preventDefault();
  if(!session){el("profileSaveMessage").textContent="ログインしてください。";return;}
@@ -384,7 +388,8 @@ el("profileForm").addEventListener("submit",async event=>{
   const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
   if(error)throw error;
   el("profileStatus").textContent="プロフィールを保存しました。";
- const publicLink=el("publicProfileLink");publicLink.href=profileUrl(payload.username);publicLink.style.display="inline-block";
+ const publicLink=el("publicProfileView");publicLink.href=profileUrl(payload.username);
+  el("profileForm").style.display="none";el("profileSavedActions").style.display="flex";
   selectedAvatarFile=null;
   el("profileSaveMessage").textContent="保存しました。";
   trackEvent("collector_profile_saved");
