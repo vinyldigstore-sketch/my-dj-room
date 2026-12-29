@@ -47,7 +47,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
       <input class="search" id="profileUsername" maxlength="32" minlength="2" required placeholder="Collector name" style="display:block;width:100%;margin-top:6px">
     </label>
     <label style="font-size:10px;color:var(--muted)">COUNTRY
-      <select class="search" id="profileCountry" style="display:block;width:100%;margin-top:6px"><option value="">Select country</option></select>
+      <select class="search" id="profileCountry" aria-label="Select your country" style="display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 36px 10px 12px;-webkit-appearance:menulist;appearance:menulist;cursor:pointer;background-color:var(--panel);color:var(--ink)"><option value="">▼ 国・地域を選択 / Select country</option></select><span style="display:block;font-size:10px;color:var(--muted);margin-top:4px">タップして国・地域を選択してください</span>
     </label>
     <label style="font-size:10px;color:var(--muted)">CITY
       <input class="search" id="profileCity" maxlength="80" placeholder="Kyoto" style="display:block;width:100%;margin-top:6px">
