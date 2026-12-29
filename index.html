@@ -354,7 +354,7 @@ async function loadCollectorProfile(){
  el("profileForm").style.display=data?"none":"grid";
  el("profileSavedActions").style.display=data?"flex":"none";
  el("profileUsername").value=data?.username||"";
- const publicLink=el("publicProfileView");if(data?.username)publicLink.href=profileUrl(data.username);
+ const publicLink=el("publicProfileView");publicLink.style.display=data?.is_public?"inline-block":"none";if(data?.username)publicLink.href=profileUrl(data.username);
  el("profileAvatarFile").value="";
  el("profileAvatarPreview").src=data?.avatar_url||"";
  el("profileAvatarPreview").style.display=data?.avatar_url?"block":"none";
@@ -393,7 +393,7 @@ el("profileForm").addEventListener("submit",async event=>{
   const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
   if(error)throw error;
   el("profileStatus").textContent=payload.is_public?"プロフィールを公開しました。":"プロフィールをPRIVATEで保存しました。";
- const publicLink=el("publicProfileView");publicLink.href=profileUrl(payload.username);
+ const publicLink=el("publicProfileView");publicLink.style.display=payload.is_public?"inline-block":"none";if(payload.is_public)publicLink.href=profileUrl(payload.username);
   el("profileForm").style.display="none";el("profileSavedActions").style.display="flex";
   selectedAvatarFile=null;
   el("profileSaveMessage").textContent="保存しました。";
@@ -418,7 +418,8 @@ async function loadPublicCollectorProfiles(){
  if(target){
   const {data,error}=await db.from("profiles").select("id,username,is_public,avatar_url,bio,country,city,favorite_genres,favorite_artists").eq("username",target).maybeSingle();
   if(error){status.textContent="プロフィールを読み込めませんでした。";return;}
-  if(!data){status.textContent="このコレクタープロフィールは見つかりませんでした。";return;}
+  if(!data||!data.is_public){detail.style.display="none";status.textContent="このコレクタープロフィールは公開されていません。";}
+  else {
   const avatar=data.avatar_url?'<img src="'+escapeProfileText(data.avatar_url)+'" alt="Collector avatar" style="width:104px;height:104px;object-fit:cover;border-radius:50%;border:1px solid var(--gold);margin-bottom:12px">':"";
   const genres=(data.favorite_genres||[]).map(escapeProfileText).join(" · ");
   const artists=(data.favorite_artists||[]).map(escapeProfileText).join(" · ");
@@ -429,6 +430,7 @@ async function loadPublicCollectorProfiles(){
   }
   detail.innerHTML=avatar+'<h3 style="font:25px Georgia,serif;margin:4px 0 8px">'+escapeProfileText(data.username)+'</h3>'+detailFollow+'<p style="color:var(--muted);font-size:12px">'+[data.city,data.country].filter(Boolean).map(escapeProfileText).join(", ")+'</p><p style="line-height:1.7">'+escapeProfileText(data.bio||"")+'</p><p><small style="color:var(--gold)">FAVORITE GENRES</small><br>'+genres+'</p><p><small style="color:var(--gold)">FAVORITE ARTISTS</small><br>'+artists+'</p><a class="filter" href="'+escapeProfileText(location.pathname)+'">ALL COLLECTORS</a>';
   detail.style.display="block";status.textContent="公開コレクタープロフィール";
+  }
  }
  const {data,error}=await db.from("profiles").select("id,username,avatar_url,country,city").eq("is_public",true).order("username").limit(60);
  if(error){console.error("[COMMUNITY profiles]",error);if(!target)status.textContent="コレクター一覧を読み込めませんでした。";return;}
