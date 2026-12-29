@@ -41,7 +41,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  .collector-card .community-follow{justify-self:start;margin-left:70px}
 }
 .page-switch{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}.page-switch a{display:inline-block;border:1px solid var(--line);padding:11px 14px;color:var(--muted);text-decoration:none;font-size:10px;letter-spacing:.12em}.page-switch a:last-child{border-color:var(--gold);color:var(--gold)}@media(max-width:480px){.page-switch a{flex:1;text-align:center;font-size:9px;padding:10px 7px}}
-#communityProfiles,#communityFeed{display:none!important}
+#communityFeed{display:none!important}
 </style>
 </head>
 <body>
@@ -103,48 +103,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   <p style="font-size:10px;color:#827b6d;line-height:1.6;margin:14px 0 0">プロフィールの公開範囲はPRIVATE / PUBLICから選択できます。メールアドレスと個人用コレクションは公開されません。</p>
 </section>
 <section id="communityProfiles" style="margin:22px 0 30px;padding:18px;border:1px solid var(--line);background:var(--panel)">
- <div class="detail-label">VINYL DIG COMMUNITY</div>
- <h2 style="font:24px Georgia,serif;margin:7px 0">COLLECTOR PROFILES</h2>
+ <div class="detail-label">VINYL DIG COLLECTOR DIRECTORY</div>
+ <h2 style="font:24px Georgia,serif;margin:7px 0">COLLECTOR DIRECTORY</h2>
  <p id="communityStatus" style="font-size:12px;color:var(--muted);line-height:1.6">世界のレコードコレクターを探す。</p>
  <section id="followRequests" style="display:none;margin:14px 0;padding:12px;border:1px solid var(--gold)"><div class="detail-label">FOLLOW REQUESTS</div><div id="followRequestList"></div></section>
  <div id="publicProfileDetail" style="display:none;margin:14px 0;padding:14px;border:1px solid var(--gold)"></div>
  <div id="publicProfileList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px"></div>
-</section>
-<section id="communityFeed" style="display:none;margin:22px 0 30px;padding:18px;border:1px solid var(--line);background:var(--panel)">
- <div class="detail-label">VINYL DIG COMMUNITY</div>
- <h2 style="font:24px Georgia,serif;margin:7px 0">COMMUNITY POSTS</h2>
- <div id="communityNotifications" style="margin:12px 0 16px;padding:12px;border:1px solid var(--line)">
-  <button type="button" id="notificationToggle" class="filter" style="width:100%;text-align:left">NOTIFICATIONS <span id="notificationUnread" style="color:var(--gold)">0</span></button>
-  <div id="notificationList" style="display:none;margin-top:10px"></div>
- </div>
- 
- <div id="directMessages" style="margin:12px 0 16px;padding:12px;border:1px solid var(--line)">
-  <button type="button" id="dmToggle" class="filter" style="width:100%;text-align:left">DIRECT MESSAGES <span id="dmUnread" style="color:var(--gold)">0</span></button>
-  <div id="dmPanel" style="display:none;margin-top:10px"><p id="dmLiveNotice" aria-live="polite" style="display:none;color:var(--gold);font-size:11px;margin:0 0 8px">NEW MESSAGE</p>
-   <div id="dmConversationList" style="display:grid;gap:6px"></div>
-   <div id="dmThread" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong id="dmThreadTitle" style="font-size:13px"></strong><button type="button" class="filter" id="dmBack">BACK</button></div>
-    <div id="dmMessages" style="display:grid;gap:8px;max-height:340px;overflow:auto;margin:12px 0"></div>
-    <form id="dmSendForm" style="display:grid;gap:8px">
-     <textarea id="dmBody" maxlength="2000" required placeholder="メッセージを入力…" style="width:100%;min-height:72px;padding:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:14px/1.6 inherit"></textarea>
-     <button type="submit" class="filter active" id="dmSendButton">SEND MESSAGE</button>
-    </form>
-   </div>
-  </div>
- </div>
- <form id="communityPostForm" style="display:grid;gap:10px;margin:14px 0 20px">
-  <textarea id="postBody" maxlength="1200" required placeholder="最近見つけたレコード、DIGの記録、音楽のことをシェア…" style="width:100%;min-height:100px;padding:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:14px/1.6 inherit;resize:vertical"></textarea>
-  <label for="postImageFile" style="display:block;padding:12px;border:1px solid var(--line);color:var(--muted);font-size:12px;cursor:pointer">＋ 写真を選択（JPEG・PNG・WebP／5MBまで）</label>
-  <input id="postImageFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="width:100%;color:var(--muted);font-size:12px">
-  <div id="postImagePreviewWrap" style="display:none"><img id="postImagePreview" alt="投稿画像プレビュー" style="display:block;max-width:100%;max-height:240px;object-fit:contain;border:1px solid var(--line)"><button type="button" id="clearPostImage" class="filter" style="margin-top:6px">画像を外す</button></div>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-   <select id="postVisibility" class="search" style="flex:1;min-width:170px"><option value="public">PUBLIC — 全体公開</option><option value="followers">FOLLOWERS — 承認済みフォロワー</option><option value="private">PRIVATE — 自分のみ</option></select>
-   <button id="publishPost" class="filter" type="submit">POST</button>
-  </div>
-  <small style="color:var(--muted)">投稿はMY RECORD COLLECTIONとは別管理です。スマホの写真から画像を選択できます。</small>
- </form>
- <div id="communityPostStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
- <div id="communityPostList" style="display:grid;gap:12px"></div>
 </section>
 <div class="toolbar"><div class="section-title" id="listTitle">RECORD CATALOG</div><div class="controls"><input class="search" id="search" placeholder="Search records / artists" aria-label="Search records"><select class="sort" id="sort" aria-label="Sort records"><option value="recent">Recently acquired</option><option value="artist">Artist A–Z</option><option value="title">Album A–Z</option></select></div></div>
 <div class="controls" style="margin-top:18px"><button class="filter active" id="catalogTab">DISCOVER CATALOG</button><button class="filter" id="collectionTab">MY COLLECTION</button></div><nav class="filters" id="filters" aria-label="Genre filters"></nav>
@@ -475,8 +439,8 @@ function renderPublicProfileCard(profile,followStatus={},viewerId=null){
  const avatar=profile.avatar_url?'<img src="'+escapeProfileText(profile.avatar_url)+'" alt="" class="collector-avatar">':'<div class="collector-avatar collector-avatar-placeholder">V</div>';
  const state=followStatus[profile.id]||"";const label=state==="accepted"?"FOLLOWING":state==="pending"?"REQUESTED":"FOLLOW";
  const follow=viewerId&&profile.id!==viewerId?'<button type="button" class="filter community-follow" data-user-id="'+escapeProfileText(profile.id)+'">'+label+'</button>':"";
- const message=viewerId&&profile.id!==viewerId&&state==="accepted"?'<button type="button" class="filter dm-start" data-user-id="'+escapeProfileText(profile.id)+'" data-username="'+name+'">MESSAGE</button>':"";
- return '<div class="collector-card"><a class="collector-link" href="'+escapeProfileText(profileUrl(profile.username))+'">'+avatar+'<span class="collector-info"><strong>'+name+'</strong><small>'+(place||"VINYL DIG COLLECTOR")+'</small></span></a><span style="display:flex;gap:6px;flex-wrap:wrap">'+follow+message+'</span></div>';
+ 
+ return '<div class="collector-card"><a class="collector-link" href="'+escapeProfileText(profileUrl(profile.username))+'">'+avatar+'<span class="collector-info"><strong>'+name+'</strong><small>'+(place||"VINYL DIG COLLECTOR")+'</small></span></a><span style="display:flex;gap:6px;flex-wrap:wrap">'+follow+'</span></div>';
 }
 async function loadIncomingFollowRequests(){
  const panel=el("followRequests"),list=el("followRequestList");
@@ -548,283 +512,7 @@ async function loadPublicCollectorProfiles(){
  if(!target)status.textContent=(data||[]).length?"公開中のコレクター":"まだ公開プロフィールはありません。プロフィールを登録するとここに表示されます。";
 }
 renderGenreCheckboxes();
-function safePostUrl(value){
- try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}
-}
-
-let activeDmPartner=null,activeDmPartnerName="";
-
-let dmRealtimeChannel=null;
-async function startDmRealtime(){
- if(!session||!db)return;
- if(dmRealtimeChannel){await db.removeChannel(dmRealtimeChannel);dmRealtimeChannel=null;}
- const userId=session.user.id;
- dmRealtimeChannel=db.channel("direct-messages-"+userId)
-  .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+userId},async payload=>{
-   const message=payload.new;if(!message||message.sender_id===userId)return;
-   const notice=el("dmLiveNotice");if(notice){notice.textContent="NEW MESSAGE RECEIVED";notice.style.display="block";}
-   await loadDirectMessages();
-   if(activeDmPartner===message.sender_id&&el("dmPanel").style.display!=="none"){
-    await openDirectMessage(message.sender_id,activeDmPartnerName);
-   }
-  })
-  .subscribe(status=>{console.info("[DM realtime]",status);});
-}
-async function stopDmRealtime(){
- if(dmRealtimeChannel&&db){await db.removeChannel(dmRealtimeChannel);dmRealtimeChannel=null;}
-}
-
-async function loadDirectMessages(){
- if(!session)return;
- const {data:messages,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+session.user.id+",recipient_id.eq."+session.user.id).order("created_at",{ascending:false}).limit(100);
- if(error){console.error("[DM inbox]",error);el("dmConversationList").innerHTML='<p style="font-size:12px;color:var(--muted)">メッセージを読み込めませんでした。</p>';return;}
- const unread=(messages||[]).filter(m=>m.recipient_id===session.user.id&&!m.read_at).length;el("dmUnread").textContent=unread?" "+unread+" NEW":" 0";
- const latest=new Map();(messages||[]).forEach(m=>{const partner=m.sender_id===session.user.id?m.recipient_id:m.sender_id;if(!latest.has(partner))latest.set(partner,m);});
- const ids=[...latest.keys()];let profiles=[];
- if(ids.length){const p=await db.from("profiles").select("id,username").in("id",ids);if(p.error)console.error("[DM profiles]",p.error);profiles=p.data||[];}
- const names=new Map(profiles.map(p=>[p.id,p.username||"COLLECTOR"]));
- el("dmConversationList").innerHTML=ids.length?ids.map(id=>{const m=latest.get(id),unreadMessage=m.recipient_id===session.user.id&&!m.read_at;return '<button type="button" class="filter dm-conversation" data-user-id="'+escapeProfileText(id)+'" data-username="'+escapeProfileText(names.get(id)||"COLLECTOR")+'" style="width:100%;text-align:left;padding:10px;border-bottom:1px solid var(--line)"><strong>'+escapeProfileText(names.get(id)||"COLLECTOR")+'</strong><small style="display:block;color:var(--muted);margin-top:3px">'+escapeProfileText(m.body.slice(0,72))+(unreadMessage?' · UNREAD':'')+'</small></button>';}).join(""):'<p style="font-size:12px;color:var(--muted)">まだメッセージはありません。承認済みフォローのコレクターからMESSAGEを開始できます。</p>';
-}
-async function openDirectMessage(partnerId,partnerName){
- if(!session||!partnerId||partnerId===session.user.id)return;
- activeDmPartner=partnerId;activeDmPartnerName=partnerName||"COLLECTOR";
- el("dmThreadTitle").textContent=activeDmPartnerName;el("dmThread").style.display="block";el("dmConversationList").style.display="none";
- const box=el("dmMessages");box.innerHTML='<p style="font-size:12px;color:var(--muted)">読み込み中…</p>';
- const filter="and(sender_id.eq."+session.user.id+",recipient_id.eq."+partnerId+"),and(sender_id.eq."+partnerId+",recipient_id.eq."+session.user.id+")";
- const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(200);
- if(error){console.error("[DM thread]",error);box.textContent="会話を読み込めませんでした。";return;}
- const unread=(data||[]).filter(m=>m.recipient_id===session.user.id&&!m.read_at).map(m=>m.id);
- if(unread.length){const upd=await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread);if(upd.error)console.error("[DM mark read]",upd.error);}
- box.innerHTML=(data||[]).length?(data||[]).map(m=>'<div style="max-width:88%;justify-self:'+(m.sender_id===session.user.id?'end':'start')+';padding:9px 11px;border:1px solid var(--line);background:'+(m.sender_id===session.user.id?'var(--panel)':'var(--bg)')+'"><div style="font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeProfileText(m.body)+'</div><small style="display:block;color:var(--muted);font-size:9px;margin-top:4px">'+new Date(m.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})+'</small></div>').join(""):'<p style="font-size:12px;color:var(--muted)">このコレクターとの最初のメッセージを送ってみましょう。</p>';
- box.scrollTop=box.scrollHeight;await loadDirectMessages();
-}
-el("dmToggle").addEventListener("click",async()=>{const panel=el("dmPanel");panel.style.display=panel.style.display==="none"?"block":"none";if(panel.style.display==="block")await loadDirectMessages();});
-el("dmBack").addEventListener("click",()=>{activeDmPartner=null;el("dmThread").style.display="none";el("dmConversationList").style.display="grid";loadDirectMessages();});
-el("publicProfileList").addEventListener("click",event=>{const button=event.target.closest(".dm-start");if(button){el("dmPanel").style.display="block";openDirectMessage(button.dataset.userId,button.dataset.username);}});
-el("dmConversationList").addEventListener("click",event=>{const button=event.target.closest(".dm-conversation");if(button)openDirectMessage(button.dataset.userId,button.dataset.username);});
-el("dmSendForm").addEventListener("submit",async event=>{
- event.preventDefault();if(!session||!activeDmPartner)return;
- const body=el("dmBody").value.trim();if(!body)return;
- const button=el("dmSendButton");button.disabled=true;button.textContent="SENDING…";
- try{
-  const {error}=await db.from("direct_messages").insert({sender_id:session.user.id,recipient_id:activeDmPartner,body});
-  if(error)throw error;
-  el("dmBody").value="";await openDirectMessage(activeDmPartner,activeDmPartnerName);
- }catch(error){console.error("[DM send]",error);showNotice(error?.code==="42501"?"メッセージ送信には相手との承認済みフォロー関係が必要です。":"メッセージを送信できませんでした: "+(error.message||"通信エラー"));}
- finally{button.disabled=false;button.textContent="SEND MESSAGE";}
-});
-
-async function loadCommunityNotifications(){
- const wrap=el("communityNotifications"),list=el("notificationList"),badge=el("notificationUnread");
- if(!session){if(wrap)wrap.style.display="none";return;}
- wrap.style.display="block";
- const {data:items,error}=await db.from("community_notifications").select("id,actor_id,post_id,comment_id,notification_type,created_at,read_at").order("created_at",{ascending:false}).limit(30);
- if(error){console.error("[COMMUNITY notifications]",error);list.innerHTML='<p style="font-size:12px;color:var(--muted)">通知を読み込めませんでした。</p>';return;}
- const unread=(items||[]).filter(x=>!x.read_at).length;badge.textContent=unread?(" "+unread+" NEW"):" 0";
- const actorIds=[...new Set((items||[]).map(x=>x.actor_id))];let profiles=[];
- if(actorIds.length){const r=await db.from("profiles").select("id,username").in("id",actorIds);if(r.error)console.error("[COMMUNITY notification profiles]",r.error);profiles=r.data||[];}
- const names=new Map(profiles.map(p=>[p.id,p.username||"COLLECTOR"]));
- list.innerHTML=(items||[]).length?(items||[]).map(n=>{
-  const actor=escapeProfileText(names.get(n.actor_id)||"COLLECTOR");
-  const msg=n.notification_type==="like"?"あなたの投稿にLIKEしました。":n.notification_type==="reply"?"あなたのコメントに返信しました。":"あなたの投稿にコメントしました。";
-  const when=new Date(n.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
-  return '<button type="button" class="notification-item" data-notification-id="'+escapeProfileText(n.id)+'" data-post-id="'+escapeProfileText(n.post_id)+'" data-comment-id="'+escapeProfileText(n.comment_id||"")+'" style="display:block;width:100%;text-align:left;padding:10px 4px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;opacity:'+(n.read_at?"0.65":"1")+'"><strong style="font-size:12px">'+actor+'</strong> <span style="font-size:12px">'+msg+'</span><small style="display:block;color:var(--muted);font-size:10px;margin-top:3px">'+escapeProfileText(when)+(n.read_at?"":" · UNREAD")+'</small></button>';
- }).join(""):'<p style="font-size:12px;color:var(--muted)">新しい通知はありません。</p>';
-}
-el("notificationToggle").addEventListener("click",()=>{const list=el("notificationList");list.style.display=list.style.display==="none"?"block":"none";});
-el("notificationList").addEventListener("click",async event=>{
- const item=event.target.closest(".notification-item");if(!item||!session)return;
- const id=item.dataset.notificationId,postId=item.dataset.postId,commentId=item.dataset.commentId;
- item.disabled=true;
- const {error}=await db.from("community_notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",session.user.id);
- if(error)console.error("[COMMUNITY notification read]",error);
- await loadCommunityPosts(postId);
- const post=el("communityPostList").querySelector('article[data-post-id="'+CSS.escape(postId)+'"]');
- if(post){
-  post.scrollIntoView({behavior:"smooth",block:"center"});
-  post.style.outline="2px solid var(--gold)";
-  setTimeout(()=>post.style.outline="",2600);
-  let destinationReached=true;
-  if(commentId){
-   const target=post.querySelector('[data-comment-root="'+CSS.escape(commentId)+'"],[data-comment-id="'+CSS.escape(commentId)+'"]');
-   if(target){setTimeout(()=>{target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="2px solid var(--gold)";target.style.background="rgba(184,160,112,.16)";setTimeout(()=>{target.style.outline="";target.style.background="";},3000);},450);}
-   else{destinationReached=false;showNotice("投稿は開きましたが、対象コメントが見つからないため通知は残しました。");}
-  }
-  if(destinationReached){
-   const {error:deleteError}=await db.from("community_notifications").delete().eq("id",id).eq("recipient_id",session.user.id);
-   if(deleteError){console.error("[COMMUNITY notification delete]",deleteError);showNotice("移動しましたが通知を削除できませんでした。");}
-   await loadCommunityNotifications();
-  }
- }else showNotice("この投稿は閲覧権限がないか、削除されています。通知は残しています。");
-});
-async function loadCommunityPosts(focusPostId=null){
- const panel=el("communityFeed"),list=el("communityPostList"),status=el("communityPostStatus");
- if(!session){panel.style.display="none";list.innerHTML="";return;}
- panel.style.display="block";status.textContent="投稿を読み込み中…";
- const {data:posts,error}=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").order("created_at",{ascending:false}).limit(30);
- if(error){console.error("[COMMUNITY posts]",error);status.textContent="投稿を読み込めませんでした。";return;}
- let visiblePosts=posts||[];
- if(focusPostId&&!visiblePosts.some(p=>p.id===focusPostId)){
-  const focused=await db.from("community_posts").select("id,user_id,body,image_url,visibility,created_at").eq("id",focusPostId).maybeSingle();
-  if(focused.error)console.error("[COMMUNITY focused post]",focused.error);
-  if(focused.data)visiblePosts=[focused.data,...visiblePosts];
- }
- const feedPosts=visiblePosts;
- const ids=[...new Set(feedPosts.map(p=>p.user_id))],postIds=feedPosts.map(p=>p.id);
- let profiles=[],likes=[],comments=[];
- if(ids.length){const result=await db.from("profiles").select("id,username,avatar_url").in("id",ids);if(result.error)console.error("[COMMUNITY post profiles]",result.error);profiles=result.data||[];}
- if(postIds.length){
-  const [likeResult,commentResult]=await Promise.all([
-   db.from("community_post_likes").select("post_id,user_id").in("post_id",postIds),
-   db.from("community_post_comments").select("id,post_id,user_id,body,created_at,parent_comment_id").in("post_id",postIds).order("created_at",{ascending:true})
-  ]);
-  if(likeResult.error)console.error("[COMMUNITY likes]",likeResult.error);else likes=likeResult.data||[];
-  if(commentResult.error)console.error("[COMMUNITY comments]",commentResult.error);else comments=commentResult.data||[];
- }
- const commentIds=[...new Set(comments.map(x=>x.user_id))],commentProfiles=new Map(profiles.map(p=>[p.id,p]));
- const missingIds=commentIds.filter(id=>!commentProfiles.has(id));
- if(missingIds.length){const r=await db.from("profiles").select("id,username").in("id",missingIds);(r.data||[]).forEach(p=>commentProfiles.set(p.id,p));}
- const byId=new Map(profiles.map(p=>[p.id,p])),imageUrls=new Map();
- for(const p of feedPosts){
-  if(!p.image_url)continue;
-  if(/^https:\/\//i.test(p.image_url)){imageUrls.set(p.id,p.image_url);continue;}
-  const {data:signed,error:signedError}=await db.storage.from("community-post-images").createSignedUrl(p.image_url,3600);
-  if(signedError)console.error("[COMMUNITY image URL]",signedError);else if(signed?.signedUrl)imageUrls.set(p.id,signed.signedUrl);
- }
- const likeCounts=new Map(),liked=new Set(),commentsByPost=new Map();
- likes.forEach(x=>{likeCounts.set(x.post_id,(likeCounts.get(x.post_id)||0)+1);if(x.user_id===session.user.id)liked.add(x.post_id);});
- comments.forEach(x=>{if(!commentsByPost.has(x.post_id))commentsByPost.set(x.post_id,[]);commentsByPost.get(x.post_id).push(x);});
- status.textContent=feedPosts.length?(feedPosts.length+" POSTS · LATEST FIRST"):"まだ投稿はありません。最初のDIGをシェアしましょう。";
- list.innerHTML=feedPosts.map(p=>{
-  const profile=byId.get(p.user_id),name=escapeProfileText(profile?.username||"VINYL DIG COLLECTOR"),avatar=safePostUrl(profile?.avatar_url||""),image=imageUrls.get(p.id)||"";
-  const date=new Date(p.created_at).toLocaleString("ja-JP",{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
-  const visibility=p.visibility==="public"?"PUBLIC":p.visibility==="followers"?"FOLLOWERS":"PRIVATE",mine=p.user_id===session.user.id;
-  const postComments=commentsByPost.get(p.id)||[];
-  const commentHtml=postComments.filter(x=>!x.parent_comment_id).map(x=>{
- const author=commentProfiles.get(x.user_id),authorName=author?.username||"COLLECTOR",replies=postComments.filter(r=>r.parent_comment_id===x.id);
- const stamp=escapeProfileText(new Date(x.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}));
- const profileLink='<a href="'+escapeProfileText(profileUrl(authorName))+'" style="color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)"><strong>'+escapeProfileText(authorName)+'</strong></a>';
- const ownDelete=x.user_id===session.user.id?'<button type="button" class="filter delete-post-comment" data-comment-id="'+escapeProfileText(x.id)+'" style="font-size:9px;padding:4px 7px;margin-top:5px">DELETE</button>':"";
- const replyButton='<button type="button" class="filter reply-comment" data-comment-id="'+escapeProfileText(x.id)+'" data-author="'+escapeProfileText(authorName)+'" style="font-size:9px;padding:4px 7px;margin:5px 0 0 5px">REPLY</button>';
- const replyHtml=replies.map(r=>{const replyName=commentProfiles.get(r.user_id)?.username||"COLLECTOR",replyStamp=escapeProfileText(new Date(r.created_at).toLocaleString("ja-JP",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}));return '<div data-comment-id="'+escapeProfileText(r.id)+'" style="margin:9px 0 0 18px;padding:8px 10px;border-left:2px solid var(--gold);background:rgba(255,255,255,.025);font-size:12px"><a href="'+escapeProfileText(profileUrl(replyName))+'" style="color:var(--ink);text-decoration:none"><strong>'+escapeProfileText(replyName)+'</strong></a><span style="color:var(--muted);font-size:10px"> · '+replyStamp+'</span><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;line-height:1.5">'+escapeProfileText(r.body)+'</p>' +(r.user_id===session.user.id?'<button type="button" class="filter delete-post-comment" data-comment-id="'+escapeProfileText(r.id)+'" style="font-size:9px;padding:4px 7px">DELETE</button>':"")+'</div>';}).join("");
- return '<div data-comment-root="'+escapeProfileText(x.id)+'" style="padding:9px 0;border-top:1px solid var(--line);font-size:12px">'+profileLink+'<span style="color:var(--muted);font-size:10px"> · '+stamp+'</span><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0;line-height:1.5">'+escapeProfileText(x.body)+'</p>'+ownDelete+replyButton+replyHtml+'</div>';
-}).join("");
-  return '<article data-post-id="'+escapeProfileText(p.id)+'" style="padding:14px;border:1px solid var(--line);background:var(--bg)"><header style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+(avatar?'<img src="'+escapeProfileText(avatar)+'" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:50%">':'<span style="width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold)">V</span>')+'<span style="min-width:0;flex:1"><strong style="font-size:13px">'+name+'</strong><small style="display:block;color:var(--muted);font-size:10px">'+escapeProfileText(date)+' · '+visibility+'</small></span>' +(mine?'<button type="button" class="filter delete-community-post" data-post-id="'+escapeProfileText(p.id)+'" style="font-size:10px">DELETE</button>':"")+'</header><p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px;margin:0 0 10px">'+escapeProfileText(p.body)+'</p>' +(image?'<img src="'+escapeProfileText(image)+'" alt="Post image" loading="lazy" style="display:block;width:100%;max-height:360px;object-fit:contain;background:#111;margin-top:8px">':"")+'<div style="display:flex;gap:8px;align-items:center;margin:12px 0 8px"><button type="button" class="filter community-like" data-post-id="'+escapeProfileText(p.id)+'" style="color:'+(liked.has(p.id)?"var(--gold)":"var(--muted)")+'">'+(liked.has(p.id)?"♥ LIKED":"♡ LIKE")+' · '+(likeCounts.get(p.id)||0)+'</button><span style="font-size:10px;color:var(--muted)">COMMENT · '+postComments.length+'</span></div><div class="post-comments">'+commentHtml+'</div><form class="post-comment-form" data-post-id="'+escapeProfileText(p.id)+'" style="display:flex;gap:7px;margin-top:10px"><input class="search" name="comment" maxlength="500" placeholder="コメントを書く…" required style="min-width:0;flex:1"><button class="filter" type="submit">SEND</button></form></article>';
- }).join("");
- await loadCommunityNotifications();
-}
-el("postImageFile").addEventListener("change",()=>{
- const file=el("postImageFile").files?.[0]||null,wrap=el("postImagePreviewWrap"),preview=el("postImagePreview");
- if(!file){wrap.style.display="none";preview.removeAttribute("src");return;}
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
-  el("postImageFile").value="";wrap.style.display="none";showNotice("JPEG・PNG・WebP形式で、5MB以内の画像を選んでください。");return;
- }
- preview.src=URL.createObjectURL(file);wrap.style.display="block";
-});
-el("clearPostImage").addEventListener("click",()=>{el("postImageFile").value="";el("postImagePreview").removeAttribute("src");el("postImagePreviewWrap").style.display="none";});
-el("communityPostForm").addEventListener("submit",async event=>{
- event.preventDefault();if(!session){showNotice("投稿するにはログインしてください。");return;}
- const body=el("postBody").value.trim(),file=el("postImageFile").files?.[0]||null;
- if(!body){showNotice("投稿内容を入力してください。");return;}
- if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){showNotice("JPEG・PNG・WebP形式で、5MB以内の画像を選んでください。");return;}
- const button=el("publishPost");button.disabled=true;button.textContent="UPLOADING…";
- let imagePath=null;
- try{
-  if(file){
-   const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
-   imagePath=session.user.id+"/"+crypto.randomUUID()+"."+ext;
-   const {error:uploadError}=await db.storage.from("community-post-images").upload(imagePath,file,{contentType:file.type,cacheControl:"3600",upsert:false});
-   if(uploadError)throw uploadError;
-  }
-  button.textContent="POSTING…";
-  const {error}=await db.from("community_posts").insert({user_id:session.user.id,body,image_url:imagePath,visibility:el("postVisibility").value});
-  if(error){
-   if(imagePath)await db.storage.from("community-post-images").remove([imagePath]);
-   throw error;
-  }
-  el("postBody").value="";el("postImageFile").value="";el("postImagePreview").removeAttribute("src");el("postImagePreviewWrap").style.display="none";el("postVisibility").value="public";
-  await loadCommunityPosts();showNotice("投稿しました。");
- }catch(error){console.error("[COMMUNITY post create]",error);showNotice("投稿できませんでした。画像形式・サイズとログイン状態を確認してください。");}
- finally{button.disabled=false;button.textContent="POST";}
-});
-el("communityPostList").addEventListener("submit",async event=>{
- const form=event.target;
- if(!form.matches(".post-comment-form,.post-reply-form")||!session)return;
- event.preventDefault();
- const postId=form.dataset.postId;
- const input=form.querySelector('input[name="comment"]');
- const body=(input?.value||"").trim();
- const parentCommentId=form.dataset.parentCommentId||null;
- if(!postId||!input||!body){showNotice("返信内容を確認してください。");return;}
- const button=form.querySelector('button[type="submit"]');
- if(button){button.disabled=true;button.textContent="SENDING…";}
- try{
-  const payload={post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId};
-  const {error}=await db.from("community_post_comments").insert(payload);
-  if(error)throw error;
-  await loadCommunityPosts();
-  showNotice(parentCommentId?"返信しました。":"コメントしました。");
- }catch(error){
-  console.error("[COMMUNITY comment/reply]",{message:error?.message,code:error?.code,details:error?.details,hint:error?.hint});
-  showNotice("送信できませんでした："+(error?.message||"通信エラー"));
-  if(button){button.disabled=false;button.textContent="SEND";}
- }
-});
-el("communityPostList").addEventListener("click",async event=>{
- const replySend=event.target.closest('.post-reply-form button[type="submit"]');
- if(replySend){
-  event.preventDefault();event.stopPropagation();
-  const form=replySend.closest(".post-reply-form");
-  if(!form||!session)return;
-  const input=form.querySelector('input[name="comment"]'),body=(input?.value||"").trim();
-  const postId=form.dataset.postId,parentCommentId=form.dataset.parentCommentId;
-  if(!body||!postId||!parentCommentId){showNotice("返信内容を確認してください。");return;}
-  replySend.disabled=true;replySend.textContent="SENDING…";
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),15000);
-  try{
-   const {error}=await db.from("community_post_comments").insert({post_id:postId,user_id:session.user.id,body,parent_comment_id:parentCommentId}).abortSignal(controller.signal);
-   if(error)throw error;
-   input.value="";
-   showNotice("返信しました。");
-   await loadCommunityPosts();
-  }catch(error){
-   console.error("[COMMUNITY reply]",{message:error?.message,code:error?.code,details:error?.details,hint:error?.hint});
-   showNotice(error?.name==="AbortError"?"返信がタイムアウトしました。通信状態を確認してください。":"返信できませんでした："+(error?.message||"通信エラー"));
-  }finally{
-   clearTimeout(timer);
-   if(replySend.isConnected){replySend.disabled=false;replySend.textContent="SEND";}
-  }
-  return;
- }
- const reply=event.target.closest(".reply-comment");
- if(reply){const root=reply.closest("[data-comment-root]");if(!root)return;const existing=root.querySelector(".post-reply-form");if(existing){existing.remove();return;}const form=document.createElement("form");form.className="post-reply-form";form.dataset.postId=reply.closest("article").dataset.postId;form.dataset.parentCommentId=reply.dataset.commentId;form.style.cssText="display:flex;gap:7px;margin:9px 0 0 18px";const input=document.createElement("input");input.className="search";input.name="comment";input.maxLength=500;input.required=true;input.value="@"+reply.dataset.author+" ";input.placeholder="返信を書く…";input.style.cssText="min-width:0;flex:1";const send=document.createElement("button");send.className="filter";send.type="submit";send.textContent="SEND";form.append(input,send);root.append(form);input.focus();return;}
-
- const like=event.target.closest(".community-like");
- if(like&&session){
-  const postId=like.dataset.postId;like.disabled=true;
-  const existing=like.textContent.includes("LIKED");
-  const result=existing?await db.from("community_post_likes").delete().eq("post_id",postId).eq("user_id",session.user.id):await db.from("community_post_likes").insert({post_id:postId,user_id:session.user.id});
-  if(result.error){console.error("[COMMUNITY like]",result.error);showNotice("LIKEを更新できませんでした。");like.disabled=false;return;}
-  await loadCommunityPosts();return;
- }
- const commentDelete=event.target.closest(".delete-post-comment");
- if(commentDelete&&session){
-  if(!confirm("このコメントを削除しますか？"))return;
-  commentDelete.disabled=true;
-  const {error}=await db.from("community_post_comments").delete().eq("id",commentDelete.dataset.commentId).eq("user_id",session.user.id);
-  if(error){console.error("[COMMUNITY comment delete]",error);showNotice("コメントを削除できませんでした。");commentDelete.disabled=false;return;}
-  await loadCommunityPosts();return;
- }
-
- const button=event.target.closest(".delete-community-post");if(!button||!session)return;
- if(!confirm("この投稿を削除しますか？"))return;
- button.disabled=true;
- const {error}=await db.from("community_posts").delete().eq("id",button.dataset.postId).eq("user_id",session.user.id);
- if(error){console.error("[COMMUNITY post delete]",error);showNotice("投稿を削除できませんでした。");button.disabled=false;return;}
- await loadCommunityPosts();showNotice("投稿を削除しました。");
-});
-async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();await loadPublicCollectorProfiles();await loadCommunityPosts();await loadDirectMessages();if(session)await startDmRealtime();else await stopDmRealtime();render();await prepareArticleAdd()}
+async function updateAuthUI(){await ensureSupabase();const {data}=await db.auth.getSession();session=data.session;el("authMessage").textContent=session?"ログイン中: "+session.user.email+" — あなた専用のコレクションです。":"公開カタログはログインなしで閲覧できます。MY RECORD COLLECTIONへの登録にはログインが必要です。";el("authFields").style.display=session?"none":"flex";el("signOut").style.display=session?"inline-block":"none";await refreshOwned();await loadCollectorProfile();await loadPublicCollectorProfiles();render();await prepareArticleAdd()}
 function authErrorMessage(error,mode){
  const code=error?.code||error?.name||'';
  const message=String(error?.message||'');
