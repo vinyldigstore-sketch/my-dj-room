@@ -331,7 +331,7 @@ function syncGenreCheckboxes(values){
 }
 let draftFavoriteArtists=new Set();
 function normalizeArtistName(value){
- return String(value??"").normalize("NFKC").replace(/[\\u200B-\\u200D\\uFEFF]/g,"").replace(/\\s+/gu," ").trim();
+ return String(value??"").normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\s+/gu," ").trim();
 }
 function favoriteArtistKey(value){return normalizeArtistName(value).toLocaleLowerCase();}
 function normalizeFavoriteArtistNames(values){
