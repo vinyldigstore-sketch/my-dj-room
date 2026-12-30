@@ -370,7 +370,14 @@ async function loadFavoriteArtistOptions(){
   select.innerHTML='<option value="" disabled>アーティスト一覧を読み込めませんでした</option>';
   return false;
  }
- const names=[...new Set((data||[]).map(row=>(row.artist||"").trim()).filter(Boolean))];
+ const uniqueArtists=new Map();
+ (data||[]).forEach(row=>{
+  const name=String(row.artist||"").normalize("NFKC").replace(/\\s+/g," ").trim();
+  if(!name)return;
+  const key=name.toLocaleLowerCase();
+  if(!uniqueArtists.has(key))uniqueArtists.set(key,name);
+ });
+ const names=[...uniqueArtists.values()];
  names.forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;select.appendChild(option);});
  if(!names.length)select.innerHTML='<option value="" disabled>公開カタログにアーティストがありません</option>';
  renderFavoriteArtistDropdown();
