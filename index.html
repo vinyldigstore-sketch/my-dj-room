@@ -330,8 +330,18 @@ function syncGenreCheckboxes(values){
  host.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=set.has(input.value);});
 }
 let draftFavoriteArtists=new Set();
+function normalizeFavoriteArtistNames(values){
+ const seen=new Set();
+ return (Array.isArray(values)?values:[]).map(value=>String(value??"").trim()).filter(value=>{
+  if(!value)return false;
+  const key=value.normalize("NFKC").toLocaleLowerCase();
+  if(seen.has(key))return false;
+  seen.add(key);return true;
+ });
+}
 function updateArtistSummary(){
- const values=Array.from(el("profileArtists").selectedOptions).map(o=>o.value);
+ const select=el("profileArtists");
+ const values=normalizeFavoriteArtistNames(Array.from(select?.selectedOptions||[]).map(o=>o.value));
  const summary=el("profileArtistSummary");if(summary)summary.innerHTML="";
  if(summary){const label=document.createElement("span");label.textContent=values.length?values.length+"項目："+values.join("、"):"0項目";const arrow=document.createElement("span");arrow.textContent="⌄";arrow.style.color="var(--gold)";summary.append(label,arrow);}
 }
@@ -341,11 +351,13 @@ function renderFavoriteArtistDropdown(){
  const current=new Set(Array.from(select.selectedOptions).map(o=>o.value));
  draftFavoriteArtists=new Set(current);host.innerHTML="";
  Array.from(select.options).forEach(option=>{
-  const label=document.createElement("label");label.dataset.artist=option.value.toLowerCase();
-  label.style.cssText="display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:12px;cursor:pointer";
+  const row=document.createElement("div");row.dataset.artist=option.value.toLowerCase();
+  row.style.cssText="display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:12px";
   const input=document.createElement("input");input.type="checkbox";input.value=option.value;input.checked=current.has(option.value);input.style.cssText="accent-color:var(--gold);width:19px;height:19px;flex:0 0 auto";
   input.addEventListener("change",()=>{if(input.checked)draftFavoriteArtists.add(option.value);else draftFavoriteArtists.delete(option.value);});
-  const name=document.createElement("span");name.textContent=option.textContent;label.append(input,name);host.appendChild(label);
+  const name=document.createElement("span");name.textContent=option.textContent;name.style.cssText="flex:1;cursor:pointer";
+  name.addEventListener("click",()=>{input.checked=!input.checked;input.dispatchEvent(new Event("change",{bubbles:true}));});
+  row.append(input,name);host.appendChild(row);
  });
  updateArtistSummary();
 }
@@ -366,7 +378,7 @@ async function loadFavoriteArtistOptions(){
 }
 el("profileArtistDropdown")?.addEventListener("toggle",()=>{if(el("profileArtistDropdown").open){draftFavoriteArtists=new Set(Array.from(el("profileArtists").selectedOptions).map(o=>o.value));el("profileArtistChoices").querySelectorAll('input[type="checkbox"]').forEach(input=>input.checked=draftFavoriteArtists.has(input.value));}});
 el("profileArtistApply")?.addEventListener("click",()=>{const select=el("profileArtists");Array.from(select.options).forEach(option=>{option.selected=draftFavoriteArtists.has(option.value);});updateArtistSummary();el("profileArtistDropdown").open=false;});
-el("profileArtistSearch")?.addEventListener("input",event=>{const q=event.target.value.trim().toLowerCase();el("profileArtistChoices").querySelectorAll("label").forEach(label=>{label.style.display=label.dataset.artist.includes(q)?"flex":"none";});});
+el("profileArtistSearch")?.addEventListener("input",event=>{const q=event.target.value.trim().toLowerCase();el("profileArtistChoices").querySelectorAll("[data-artist]").forEach(label=>{label.style.display=label.dataset.artist.includes(q)?"flex":"none";});});
 async function loadCollectorProfile(){
  const panel=el("profilePanel");panel.style.display=session?"block":"none";
  if(!session)return;
@@ -391,11 +403,18 @@ async function loadCollectorProfile(){
  el("profileCountry").value=data?.country||"";
  populateCities(data?.country||countrySelect.value,data?.city||"");
  syncGenreCheckboxes(data?.favorite_genres||[]);
- const savedArtists=data?.favorite_artists||[];
+ const savedArtists=normalizeFavoriteArtistNames(data?.favorite_artists||[]);
  const artistSelect=el("profileArtists");
- const existingArtistValues=new Set(Array.from(artistSelect.options).map(option=>option.value));
- savedArtists.forEach(name=>{if(name&&!existingArtistValues.has(name)){const option=document.createElement("option");option.value=name;option.textContent=name+" (saved)";artistSelect.appendChild(option);}});
- Array.from(artistSelect.options).forEach(option=>{option.selected=savedArtists.includes(option.value);});
+ const existingArtistValues=new Set(Array.from(artistSelect.options).map(option=>option.value.normalize("NFKC").toLocaleLowerCase()));
+ savedArtists.forEach(name=>{
+  const key=name.normalize("NFKC").toLocaleLowerCase();
+  if(!existingArtistValues.has(key)){
+   const option=document.createElement("option");option.value=name;option.textContent=name+" (saved)";artistSelect.appendChild(option);
+   existingArtistValues.add(key);
+  }
+ });
+ const selectedArtistValues=new Set(savedArtists.map(name=>name.normalize("NFKC").toLocaleLowerCase()));
+ Array.from(artistSelect.options).forEach(option=>{option.selected=selectedArtistValues.has(option.value.normalize("NFKC").toLocaleLowerCase());});
  renderFavoriteArtistDropdown();
 }
 el("editProfile").addEventListener("click",()=>{el("profileForm").style.display="grid";el("profileSavedActions").style.display="none";el("profileSaveMessage").textContent="";});
@@ -417,7 +436,7 @@ el("profileForm").addEventListener("submit",async event=>{
    const publicData=db.storage.from("personal-record-covers").getPublicUrl(path);
    avatarUrl=publicData.data.publicUrl;
   }
-  const payload={id:session.user.id,username:el("profileUsername").value.trim(),is_public:el("profileVisibility").value==="true",avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:(citySelect.value==="__other__"?cityOther.value:citySelect.value).trim()||null,favorite_genres:Array.from(selectedFavoriteGenres),favorite_artists:Array.from(el("profileArtists").selectedOptions).map(option=>option.value)};
+  const payload={id:session.user.id,username:el("profileUsername").value.trim(),is_public:el("profileVisibility").value==="true",avatar_url:avatarUrl,bio:el("profileBio").value.trim()||null,country:el("profileCountry").value.trim()||null,city:(citySelect.value==="__other__"?cityOther.value:citySelect.value).trim()||null,favorite_genres:Array.from(selectedFavoriteGenres),favorite_artists:normalizeFavoriteArtistNames(Array.from(el("profileArtists").selectedOptions).map(option=>option.value))};
   const {error}=await db.from("profiles").upsert(payload,{onConflict:"id"});
   if(error)throw error;
   const {error:visibilityError}=await db.from("collection_visibility").upsert({user_id:session.user.id,is_public:el("collectionVisibility").value==="true",updated_at:new Date().toISOString()},{onConflict:"user_id"});
