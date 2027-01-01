@@ -612,4 +612,41 @@ el("catalogTab").onclick=()=>{view="catalog";render();trackEvent("catalog_tab_op
 el("close").onclick=()=>el("modal").classList.remove("open");el("modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("open")};document.addEventListener("keydown",e=>{if(e.key==="Escape")el("modal").classList.remove("open")});el("search").addEventListener("input",render);el("sort").addEventListener("change",render);
 el("openRecordRoomSso").addEventListener("click",async()=>{const button=el("openRecordRoomSso");let popup=null;try{popup=window.open("about:blank","_blank");if(!popup){showNotice("ポップアップがブロックされました。ブラウザーの設定を確認してください。");return;}button.disabled=true;button.textContent="接続中…";await ensureSupabase();const {data,error}=await db.auth.getSession();if(error||!data.session?.access_token)throw new Error("先にMY RECORD COLLECTIONへログインしてください。");const response=await fetch("https://jogisbfsyjeqxduaebhy.supabase.co/functions/v1/record-room-sso",{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+data.session.access_token,"Content-Type":"application/json"},body:"{}"});const result=await response.json().catch(()=>({}));if(!response.ok||!result.token_hash)throw new Error(result.error||"ログイン情報を引き継げませんでした。");popup.location.replace("https://vinyldigstore-sketch.github.io/vinyl-dig-record-room/auth/handoff#token_hash="+encodeURIComponent(result.token_hash));trackEvent("record_room_sso_launch");}catch(error){if(popup&&!popup.closed)popup.close();showNotice(error instanceof Error?error.message:"THE RECORD ROOMへの接続に失敗しました。");}finally{button.disabled=!session;button.textContent="OPEN THE RECORD ROOM ↗";}});ensureSupabase().then(()=>{db.auth.onAuthStateChange(()=>{setTimeout(updateAuthUI,0)});return updateAuthUI();}).catch(error=>{console.error('[MY DJ ROOM Supabase load]',error);showNotice('認証システムを読み込めませんでした。ページを再読み込みしてください。詳細: '+error.message);});
 </script>
+
+<script>
+/* Accept a short-lived, parent-origin-verified central session handoff. */
+(function(){
+  const parentOrigin='https://vinyldigstore.com';
+  const target='collection';
+  let applying=false, completed=false;
+  function reply(payload){window.parent.postMessage(Object.assign({target},payload),parentOrigin);}
+  async function applySession(session){
+    if(applying||completed)return;
+    applying=true;
+    try{
+      if(!session||typeof session.access_token!=='string'||typeof session.refresh_token!=='string')throw new Error('Invalid session payload');
+      const client=await ensureSupabase();
+      const {data,error}=await client.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+      if(error||!data.session)throw error||new Error('No session was returned');
+      const verified=await client.auth.getUser(data.session.access_token);
+      if(verified.error||!verified.data.user||verified.data.user.id!==data.session.user.id)throw verified.error||new Error('Session validation failed');
+      await updateAuthUI();
+      completed=true;
+      reply({type:'VD_CENTRAL_AUTH_RESULT',ok:true,user_id:data.session.user.id});
+    }catch(error){
+      console.warn('[VINYL DIG central session handoff] Collection session could not be restored.');
+      reply({type:'VD_CENTRAL_AUTH_RESULT',ok:false,reason:'session_rejected'});
+    }finally{applying=false;}
+  }
+  function handleMessage(event){
+    if(event.origin!==parentOrigin||event.source!==window.parent)return;
+    const data=event.data||{};
+    if(data.target!==target)return;
+    if(data.type==='VD_CENTRAL_AUTH_PING'){reply({type:'VD_CENTRAL_AUTH_READY'});return;}
+    if(data.type==='VD_CENTRAL_AUTH_SESSION')void applySession(data.session);
+  }
+  window.addEventListener('message',handleMessage);
+  reply({type:'VD_CENTRAL_AUTH_READY'});
+})();
+</script>
 </body></html>
