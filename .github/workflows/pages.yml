@@ -1,4 +1,5 @@
 name: Deploy GitHub Pages
+# Trigger deployment after enabling Pages workflow
 on:
   push:
     branches: [main]
